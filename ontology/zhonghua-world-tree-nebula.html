@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中华文明时序世界树 · 点亮知识树（星云版）</title>
+<style>
+  :root {
+    --font-sans: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-theme="dark"] {
+    --bg: #070b14;
+    --bg-grad: radial-gradient(circle at 50% 38%, #111b33 0%, #070b14 72%);
+    --panel: rgba(13, 19, 33, 0.88);
+    --panel-solid: #0f172a;
+    --surface: rgba(30, 41, 59, 0.62);
+    --surface-hover: rgba(51, 65, 85, 0.72);
+    --border: rgba(148, 163, 184, 0.18);
+    --border-strong: rgba(148, 163, 184, 0.34);
+    --text: #f1f5f9;
+    --text-sub: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --success: #34d399;
+    --shadow: 0 12px 36px rgba(0, 0, 0, 0.52);
+    --pill-bg: rgba(15, 23, 42, 0.84);
+    --canvas-grid: rgba(148, 163, 184, 0.05);
+  }
+  [data-theme="light"] {
+    --bg: #f6f8fc;
+    --bg-grad: radial-gradient(circle at 50% 34%, #ffffff 0%, #eef2f9 75%);
+    --panel: rgba(255, 255, 255, 0.92);
+    --panel-solid: #ffffff;
+    --surface: rgba(241, 245, 249, 0.9);
+    --surface-hover: rgba(226, 232, 240, 0.92);
+    --border: rgba(15, 23, 42, 0.11);
+    --border-strong: rgba(15, 23, 42, 0.22);
+    --text: #0f172a;
+    --text-sub: #475569;
+    --text-muted: #64748b;
+    --accent: #2563eb;
+    --gold: #d97706;
+    --success: #059669;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.09);
+    --pill-bg: rgba(255, 255, 255, 0.9);
+    --canvas-grid: rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top Bar */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 30;
+    background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 9px; flex: none;
+    background: linear-gradient(135deg, #2563eb, #6d28d9 52%, #0d9488);
+    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px;
+    box-shadow: 0 3px 12px rgba(37, 99, 235, 0.35);
+  }
+  .brand-txt h1 {
+    margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: 0.2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand-txt .sub {
+    font-size: 11px; color: var(--text-sub);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .top-center { display: flex; align-items: center; gap: 6px; }
+  .seg {
+    display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 9px; padding: 3px; gap: 2px;
+  }
+  .seg button {
+    border: none; background: transparent; color: var(--text-sub);
+    font-family: inherit; font-size: 12px; font-weight: 600;
+    padding: 5px 11px; border-radius: 6px; cursor: pointer; transition: var(--transition);
+    white-space: nowrap;
+  }
+  .seg button.on {
+    background: var(--panel-solid); color: var(--text);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .seg button:hover:not(.on) { color: var(--text); }
+
+  .top-right { display: flex; align-items: center; gap: 8px; }
+  .progress-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 12px 4px 8px; cursor: pointer;
+    transition: var(--transition);
+  }
+  .progress-pill:hover { border-color: var(--gold); }
+  .ring-wrap { width: 24px; height: 24px; position: relative; flex: none; }
+  .ring-wrap svg { transform: rotate(-90deg); width: 24px; height: 24px; }
+  .prog-info { line-height: 1.15; }
+  .prog-info .p-num { font-size: 12px; font-weight: 700; color: var(--gold); }
+  .prog-info .p-rank { font-size: 10px; color: var(--text-sub); }
+
+  .icon-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 8px; height: 34px; padding: 0 10px; cursor: pointer;
+    font-family: inherit; font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px; transition: var(--transition);
+    white-space: nowrap;
+  }
+  .icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+  /* Main Stage */
+  .stage {
+    position: fixed; top: 56px; left: 0; right: 0; bottom: 0;
+    background: var(--bg-grad);
+  }
+  #cv { display: block; width: 100%; height: 100%; cursor: grab; }
+  #cv:active { cursor: grabbing; }
+
+  /* Left Sidebar: Search, Filters & Learning Paths */
+  .sidebar {
+    position: fixed; top: 68px; left: 14px; bottom: 14px; width: 276px; z-index: 20;
+    background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column; overflow: hidden;
+    transition: transform var(--transition), opacity var(--transition);
+  }
+  .sidebar.collapsed { transform: translateX(-296px); opacity: 0; pointer-events: none; }
+  .sb-head { padding: 12px 12px 8px; border-bottom: 1px solid var(--border); }
+  .search-box { position: relative; }
+  .search-box input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-family: inherit; font-size: 12.5px;
+    padding: 8px 30px 8px 30px; outline: none; transition: var(--transition);
+  }
+  .search-box input:focus { border-color: var(--accent); background: var(--panel-solid); }
+  .search-box .s-ic { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; pointer-events: none; }
+  .search-box .s-clr {
+    position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+    border: none; background: none; color: var(--text-muted); cursor: pointer;
+    font-size: 13px; display: none; padding: 2px 4px;
+  }
+  .search-box .s-clr.on { display: block; }
+
+  .sb-body { flex: 1; overflow-y: auto; padding: 10px 12px; }
+  .sb-sec-title {
+    font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+    letter-spacing: 0.6px; text-transform: uppercase; margin: 10px 0 6px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sb-sec-title:first-child { margin-top: 2px; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .fpill {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-sub);
+    border-radius: 999px; font-size: 11px; padding: 3px 9px; cursor: pointer;
+    font-family: inherit; transition: var(--transition);
+  }
+  .fpill.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .fpill:hover:not(.on) { color: var(--text); border-color: var(--border-strong); }
+
+  .domain-item {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+    border-radius: 8px; cursor: pointer; transition: var(--transition);
+    margin-bottom: 3px; border: 1px solid transparent;
+  }
+  .domain-item:hover { background: var(--surface); }
+  .domain-item.off { opacity: 0.35; }
+  .domain-item .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .domain-item .d-info { flex: 1; min-width: 0; }
+  .domain-item .d-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .domain-item .d-sub { font-size: 10px; color: var(--text-sub); }
+  .domain-item .d-prog { font-family: var(--font-mono); font-size: 10.5px; color: var(--gold); font-weight: 700; }
+
+  .path-btn {
+    width: 100%; text-align: left; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); border-radius: 8px;
+    padding: 7px 9px; margin-bottom: 5px; cursor: pointer; font-family: inherit;
+    transition: var(--transition);
+  }
+  .path-btn:hover { border-color: var(--accent); }
+  .path-btn.on { border-color: var(--gold); background: rgba(251, 191, 36, 0.12); }
+  .path-btn .pt { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; }
+  .path-btn .pd { font-size: 10.5px; color: var(--text-sub); margin-top: 2px; }
+
+  .res-list { margin-top: 6px; }
+  .res-item {
+    width: 100%; text-align: left; border: none; background: transparent;
+    color: var(--text); padding: 6px 7px; border-radius: 7px; cursor: pointer;
+    display: flex; align-items: center; gap: 7px; font-family: inherit;
+    transition: var(--transition);
+  }
+  .res-item:hover { background: var(--surface-hover); }
+  .res-item .r-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .res-item .r-main { flex: 1; min-width: 0; }
+  .res-item .r-t { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res-item .r-c { font-size: 10px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res-item .r-star { font-size: 12px; flex: none; }
+
+  .sb-toggle {
+    position: fixed; top: 68px; left: 14px; z-index: 19;
+    display: none;
+  }
+  .sb-toggle.show { display: inline-flex; }
+
+  /* Right Drawer: Node Inspector & Light-Up Card */
+  .inspector {
+    position: fixed; top: 68px; right: 14px; bottom: 14px; width: 348px; z-index: 22;
+    background: var(--panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column; overflow: hidden;
+    transform: translateX(370px); opacity: 0; pointer-events: none;
+    transition: transform var(--transition), opacity var(--transition);
+  }
+  .inspector.on { transform: translateX(0); opacity: 1; pointer-events: auto; }
+  .ins-head {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ins-dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .ins-crumb { flex: 1; font-size: 11px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ins-body { flex: 1; overflow-y: auto; padding: 14px; }
+  .ins-title { font-size: 16.5px; font-weight: 800; line-height: 1.35; margin: 0 0 6px; }
+  .ins-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .tag {
+    font-size: 10.5px; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-sub);
+  }
+  .tag.lit { background: rgba(251, 191, 36, 0.16); border-color: var(--gold); color: var(--gold); font-weight: 700; }
+
+  .lightup-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 12px; margin-bottom: 14px;
+  }
+  .lightup-btn {
+    width: 100%; border: none; border-radius: 8px; padding: 9px 12px;
+    font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: var(--transition);
+    background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+  }
+  .lightup-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .lightup-btn.is-lit {
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+  }
+  .prereq-warn {
+    margin-top: 8px; font-size: 11px; color: var(--text-sub);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .mini-link {
+    border: none; background: none; color: var(--accent); cursor: pointer;
+    font-size: 11px; font-weight: 600; padding: 0; font-family: inherit;
+    text-decoration: underline;
+  }
+
+  .ins-sec {
+    font-size: 11px; font-weight: 700; color: var(--text-muted);
+    margin: 13px 0 6px; letter-spacing: 0.4px;
+  }
+  .ins-def { font-size: 13px; line-height: 1.68; color: var(--text); margin: 0; }
+  .ins-q {
+    font-size: 12.5px; line-height: 1.6; color: var(--text);
+    background: var(--surface); border-left: 3px solid var(--accent);
+    padding: 8px 10px; border-radius: 0 8px 8px 0;
+  }
+
+  .ev-check {
+    display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px;
+    border-radius: 7px; cursor: pointer; font-size: 12px; line-height: 1.5;
+    transition: var(--transition);
+  }
+  .ev-check:hover { background: var(--surface); }
+  .ev-check input { margin-top: 3px; accent-color: var(--gold); cursor: pointer; }
+
+  .rel-btn {
+    width: 100%; text-align: left; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); border-radius: 8px;
+    padding: 6px 9px; margin-bottom: 5px; cursor: pointer;
+    display: flex; align-items: center; gap: 7px; font-family: inherit; font-size: 12px;
+    transition: var(--transition);
+  }
+  .rel-btn:hover { border-color: var(--accent); background: var(--surface-hover); }
+  .rel-btn .rd { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .rel-btn .rt { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rel-btn .rb { font-size: 10px; color: var(--text-sub); flex: none; }
+  .cross-desc { font-size: 10.5px; color: var(--text-sub); margin: -2px 0 6px 16px; line-height: 1.45; }
+
+  /* Floating Canvas Controls */
+  .canvas-tools {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 18;
+    background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 10px; display: flex; align-items: center; gap: 6px;
+    box-shadow: var(--shadow);
+  }
+  .ct-btn {
+    border: none; background: transparent; color: var(--text-sub);
+    font-family: inherit; font-size: 11.5px; font-weight: 600;
+    padding: 5px 9px; border-radius: 999px; cursor: pointer; transition: var(--transition);
+    white-space: nowrap;
+  }
+  .ct-btn:hover { background: var(--surface-hover); color: var(--text); }
+  .ct-btn.on { background: var(--accent); color: #fff; }
+  .ct-sep { width: 1px; height: 16px; background: var(--border); }
+
+  /* Matrix / Outline View Overlay */
+  #matrixView {
+    position: fixed; top: 56px; left: 0; right: 0; bottom: 0; z-index: 15;
+    background: var(--bg); overflow-y: auto; display: none;
+    padding: 20px 24px 48px 306px;
+  }
+  #matrixView.on { display: block; }
+  #matrixView.wide { padding-left: 24px; }
+  .mx-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 18px;
+  }
+  .mx-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;
+  }
+  .mx-card {
+    background: var(--panel-solid); border: 1px solid var(--border);
+    border-radius: 11px; padding: 13px 14px; cursor: pointer;
+    transition: var(--transition); position: relative;
+  }
+  .mx-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow); }
+  .mx-card.lit { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(251,191,36,0.28); }
+  .mx-card .mc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .mx-card .mc-g { font-size: 10.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+  .mx-card .mc-t { font-size: 14px; font-weight: 700; margin: 0 0 5px; line-height: 1.35; }
+  .mx-card .mc-d { font-size: 12px; color: var(--text-sub); line-height: 1.55; margin: 0 0 9px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mx-card .mc-ft { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: var(--text-muted); }
+
+  /* Tooltip */
+  #tip {
+    position: fixed; z-index: 40; display: none; max-width: 260px; pointer-events: none;
+    background: var(--panel-solid); border: 1px solid var(--border-strong);
+    border-radius: 10px; padding: 9px 11px; box-shadow: var(--shadow);
+  }
+  #tip.on { display: block; }
+  #tip .tt-g { font-size: 10.5px; color: var(--text-sub); display: flex; align-items: center; gap: 5px; }
+  #tip .tt-t { font-size: 13px; font-weight: 700; margin: 3px 0; }
+  #tip .tt-d { font-size: 11px; color: var(--text-sub); line-height: 1.45; }
+
+  /* Progress & Backup Modal */
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(4px); display: none; place-items: center; padding: 16px;
+  }
+  .modal-mask.on { display: grid; }
+  .modal {
+    width: 100%; max-width: 480px; background: var(--panel-solid);
+    border: 1px solid var(--border-strong); border-radius: 14px;
+    box-shadow: var(--shadow); padding: 18px 20px;
+  }
+  .modal h2 { margin: 0 0 6px; font-size: 16px; }
+  .modal p { margin: 0 0 12px; font-size: 12.5px; color: var(--text-sub); line-height: 1.6; }
+  .m-bar-row { margin-bottom: 10px; }
+  .m-bar-lbl { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .m-bar-track { height: 8px; border-radius: 999px; background: var(--surface); overflow: hidden; }
+  .m-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+  .m-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+
+  /* Toast */
+  #toast {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-12px);
+    z-index: 60; background: var(--panel-solid); border: 1px solid var(--gold);
+    color: var(--text); border-radius: 999px; padding: 7px 16px; font-size: 12.5px;
+    font-weight: 600; box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .brand-txt .sub { display: none; }
+    .sidebar { width: 250px; }
+    .inspector { width: calc(100vw - 28px); max-width: 360px; }
+    #matrixView { padding-left: 16px; }
+  }
+  @media (max-width: 640px) {
+    .topbar { padding: 0 10px; gap: 6px; }
+    .prog-info .p-rank { display: none; }
+    .seg button { padding: 5px 8px; font-size: 11px; }
+    .canvas-tools { max-width: 94vw; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">Δ</div>
+    <div class="brand-txt">
+      <h1>中华文明时序世界树 · 历史树与星云图</h1>
+      <div class="sub">七纪年为干 · 十八朝为枝 · 五十四文明节点为叶 · 史料可核验</div>
+    </div>
+  </div>
+
+  <div class="top-center">
+    <div class="seg" role="tablist" aria-label="视图模式">
+      <button id="vTree" class="on" role="tab">🌳 文明历史树</button>
+      <button id="v3D" role="tab">✨ 3D 星云图</button>
+      <button id="vMatrix" role="tab">📋 检索卡片库</button>
+    </div>
+  </div>
+
+  <div class="top-right">
+    <div class="progress-pill" id="progBtn" title="查看文明研读档案与徽章">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 28 28">
+          <circle cx="14" cy="14" r="11" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="3"/>
+          <circle id="ringArc" cx="14" cy="14" r="11" fill="none" stroke="#fbbf24" stroke-width="3"
+                  stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="69.1"/>
+        </svg>
+      </div>
+      <div class="prog-info">
+        <div class="p-num" id="progNum">0 / 0 已点亮</div>
+        <div class="p-rank" id="progRank">文明寻脉者</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="themeBtn" title="切换明亮 / 暗黑风格">☀️ 明亮</button>
+  </div>
+</header>
+
+<button class="icon-btn sb-toggle" id="sbOpenBtn">☰ 检索与筛选</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="search-box" style="flex:1;">
+        <span class="s-ic">🔍</span>
+        <input id="searchInput" placeholder="搜索知识点、章节或实验 (/)" autocomplete="off">
+        <button class="s-clr" id="searchClear" title="清空">✕</button>
+      </div>
+      <button class="icon-btn" id="sbCloseBtn" style="height:32px;padding:0 8px;" title="收起侧栏">«</button>
+    </div>
+  </div>
+  <div class="sb-body">
+    <div id="searchResultsWrap" style="display:none;">
+      <div class="sb-sec-title"><span>检索结果</span><span id="resCount">0</span></div>
+      <div class="res-list" id="resList"></div>
+    </div>
+
+    <div class="sb-sec-title"><span>历史时期 · 点击显隐</span><button class="mini-link" id="resetFiltersBtn">重置</button></div>
+    <div id="domainList"></div>
+
+    <div class="sb-sec-title">证据形态筛选</div>
+    <div class="pill-row" id="stagePills">
+      <button class="fpill on" data-stage="all">全部</button>
+      <button class="fpill on" data-stage="地理空间">地理空间</button>
+      <button class="fpill" data-stage="史事文献">史事文献</button>
+      <button class="fpill" data-stage="人物行迹">人物行迹</button>
+      <button class="fpill" data-stage="器物文艺">器物文艺</button>
+    </div>
+
+    <div class="sb-sec-title">研读状态筛选</div>
+    <div class="pill-row" id="litPills">
+      <button class="fpill on" data-lit="all">全部</button>
+      <button class="fpill" data-lit="lit">✨ 已点亮</button>
+      <button class="fpill" data-lit="ready">🔓 可点亮</button>
+      <button class="fpill" data-lit="unlit">○ 未点亮</button>
+    </div>
+
+    <div class="sb-sec-title">推荐探究路线</div>
+    <button class="path-btn" data-path="full">
+      <div class="pt"><span>文明通史主线</span><span>七纪元</span></div>
+      <div class="pd">先秦至近现代，沿 7 大历史时期、18 个朝代与 54 个文明节点贯通中华文明时序。</div>
+    </button>
+    <button class="path-btn" data-path="evidence">
+      <div class="pt"><span>时空证据链</span><span>四类证据</span></div>
+      <div class="pd">按地理空间、史事文献、人物行迹、器物文艺重组节点，适合时空GIS史料互证教学。</div>
+    </button>
+    <button class="path-btn" data-path="exchange">
+      <div class="pt"><span>文明交流互鉴线</span><span>陆海联通</span></div>
+      <div class="pd">从张骞凿空西域、玄奘西行、郑和下西洋到加入 WTO，追踪中华文明对外交流通道。</div>
+    </button>
+
+    <div class="sb-sec-title">下一颗推荐研读</div>
+    <div id="nextRecList"></div>
+  </div>
+</aside>
+
+<main class="stage">
+  <canvas id="cv"></canvas>
+</main>
+
+<section id="matrixView">
+  <div class="mx-header">
+    <div>
+      <h2 style="margin:0;font-size:17px;">文明节点结构化检索卡片库</h2>
+      <div id="mxMeta" style="font-size:12px;color:var(--text-sub);margin-top:3px;"></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="icon-btn" id="mxLightNextBtn">✨ 推荐下一节点</button>
+      <button class="icon-btn" id="mxBackTreeBtn">🌳 返回文明历史树</button>
+    </div>
+  </div>
+  <div class="mx-grid" id="mxGrid"></div>
+</section>
+
+<aside class="inspector" id="inspector">
+  <div class="ins-head">
+    <span class="ins-dot" id="insDot"></span>
+    <span class="ins-crumb" id="insCrumb"></span>
+    <button class="icon-btn" id="insBackBtn" style="height:26px;padding:0 7px;display:none;">←</button>
+    <button class="icon-btn" id="insCloseBtn" style="height:26px;padding:0 7px;">✕</button>
+  </div>
+  <div class="ins-body">
+    <h2 class="ins-title" id="insTitle"></h2>
+    <div class="ins-tags" id="insTags"></div>
+
+    <div class="lightup-box">
+      <button class="lightup-btn" id="lightupBtn">✨ 点亮此文明节点</button>
+      <div class="prereq-warn" id="prereqWarn" style="display:none;"></div>
+    </div>
+
+    <div class="ins-sec">核心定义与历史定位</div>
+    <p class="ins-def" id="insDef"></p>
+
+    <div class="ins-sec">探究问题与自测</div>
+    <div class="ins-q" id="insQ"></div>
+
+    <div class="ins-sec">史料与要点核查（勾选自检）</div>
+    <div id="insEv"></div>
+
+    <div class="ins-sec">直接前置节点（历时脉络）</div>
+    <div id="insPre"></div>
+
+    <div class="ins-sec">点亮后延伸（后世脉络）</div>
+    <div id="insNext"></div>
+
+    <div class="ins-sec" id="insCrossSec" style="display:none;">跨纪元文明关联线</div>
+    <div id="insCross"></div>
+  </div>
+</aside>
+
+<div class="canvas-tools" id="canvasTools">
+  <button class="ct-btn" id="btnZoomIn" title="放大">＋</button>
+  <button class="ct-btn" id="btnZoomOut" title="缩小">－</button>
+  <button class="ct-btn" id="btnFit" title="重置居中">⌖ 居中全景</button>
+  <span class="ct-sep"></span>
+  <button class="ct-btn on" id="btnCrossToggle">⇄ 跨纪元关联线</button>
+  <button class="ct-btn on" id="btnLabelToggle">Aa 节点标签</button>
+  <span class="ct-sep"></span>
+  <button class="ct-btn" id="btnRecommend">⚡ 下一颗可研读</button>
+</div>
+
+<div id="tip"></div>
+<div id="toast"></div>
+
+<div class="modal-mask" id="progModal">
+  <div class="modal">
+    <h2>✨ 我的中华文明时序世界树研读档案</h2>
+    <p id="modalSummary"></p>
+    <div id="modalBars"></div>
+    <div class="m-actions">
+      <button class="icon-btn" id="btnDemoLight">🌟 演示点亮文明主干</button>
+      <button class="icon-btn" id="btnExportJson">⬇ 导出档案 JSON</button>
+      <button class="icon-btn" id="btnImportJson">⬆ 导入档案</button>
+      <input type="file" id="importFile" accept=".json" style="display:none;">
+      <button class="icon-btn" id="btnResetLit" style="color:#ef4444;">↺ 清空点亮</button>
+      <button class="icon-btn" id="btnCloseModal" style="background:var(--accent);color:#fff;border-color:var(--accent);">完成</button>
+    </div>
+  </div>
+</div>
+
+<script id="tree-data" type="application/json">{"version":"v3.1","groups":[{"id":0,"name":"先秦奠基 · 百家争鸣","short":"先秦奠基 · 百家争鸣","verify":"史料与要点","dark":"#C9A227","light":"#C9A227"},{"id":1,"name":"秦汉一统 · 制度奠基","short":"秦汉一统 · 制度奠基","verify":"史料与要点","dark":"#C94C4C","light":"#C94C4C"},{"id":2,"name":"魏晋南北朝 · 裂变融合","short":"魏晋南北朝 · 裂变融合","verify":"史料与要点","dark":"#7C6FD6","light":"#7C6FD6"},{"id":3,"name":"隋唐气象 · 开放鼎盛","short":"隋唐气象 · 开放鼎盛","verify":"史料与要点","dark":"#E08A3C","light":"#E08A3C"},{"id":4,"name":"宋元变革 · 多元一体","short":"宋元变革 · 多元一体","verify":"史料与要点","dark":"#2E9E8F","light":"#2E9E8F"},{"id":5,"name":"明清鼎革 · 集权转型","short":"明清鼎革 · 集权转型","verify":"史料与要点","dark":"#3E6FB0","light":"#3E6FB0"},{"id":6,"name":"近现代 · 共和复兴","short":"近现代 · 共和复兴","verify":"史料与要点","dark":"#D94F70","light":"#D94F70"}],"nodes":[{"idx":0,"id":"root","t":"中华文明时序世界树","g":0,"tier":0,"parent":-1,"stage":"史事文献","stageFull":"史事文献","ch":"L1 · 文明总根","def":"以「江山时序」数据库为底本抽取的中华文明时序本体：以 7 大历史时期为干、18 个朝代为枝、54 个文明节点为叶，共 80 个节点，贯通前 403 年至当代。","q":"请结合实际场景说明：中华文明时序世界树 的核心边界与落地判据是什么？","ev":"数据底本：mzatun/jiangshan-atlas 教学衍生版 / 站内规模：549 条大事记、1781 处古地名、146 档人物史事国器","pts":["7 大历史时期","18 个朝代骨架","54 个文明节点","80 节点 / 3 维度 / 3 条探究路线"],"pre":[],"next":[1,2,3,4,5,6,7],"tx":0,"ty":560,"x3":0,"z3":0,"y3":-320,"paths":["full"]},{"idx":1,"id":"e1","t":"先秦奠基 · 百家争鸣","g":0,"tier":1,"parent":0,"stage":"史事文献","stageFull":"史事文献","ch":"L2 · 历史时期","def":"周威烈王册命三晋至秦灭六国的一百八十余年。列国变法图强、百家争鸣，郡县制、水利工程与统一战争共同奠定中华文明的制度与思想底色。","q":"请结合实际场景说明：先秦奠基 · 百家争鸣 的核心边界与落地判据是什么？","ev":"代表节点：百家争鸣与诸子思想 / 商鞅变法与秦制崛起 / 都江堰与郑国渠：战国水利工程 / 朝代键：zhanguo","pts":["时段：-403 — -221","含 1 朝：战国","站内大事记 36 条 · 古地名 43 处","人物档案 7 档"],"pre":[0],"next":[8],"tx":-584.9,"ty":256.9,"x3":0,"z3":-245,"y3":-75,"paths":["full"]},{"idx":2,"id":"e2","t":"秦汉一统 · 制度奠基","g":1,"tier":1,"parent":0,"stage":"史事文献","stageFull":"史事文献","ch":"L2 · 历史时期","def":"秦首次建立中央集权大一统帝国，汉承秦制并独尊儒术、开通丝绸之路、设西域都护府。郡县、文字、丝路与史官传统在此定型。","q":"请结合实际场景说明：秦汉一统 · 制度奠基 的核心边界与落地判据是什么？","ev":"代表节点：大一统郡县制与书同文 / 长城·直道·灵渠：秦帝国的空间工程 / 传国玉玺：受命于天的皇权符号 / 朝代键：qin、xihan、donghan","pts":["时段：-221 — 220","含 3 朝：秦、西汉、东汉","站内大事记 85 条 · 古地名 152 处","人物档案 24 档"],"pre":[0],"next":[9,10,11],"tx":-421.1,"ty":242.4,"x3":191.5,"z3":-152.8,"y3":-49,"paths":["full"]},{"idx":3,"id":"e3","t":"魏晋南北朝 · 裂变融合","g":2,"tier":1,"parent":0,"stage":"史事文献","stageFull":"史事文献","ch":"L2 · 历史时期","def":"政权更迭与南北对峙中，门阀政治、民族迁徙与佛教传播交织。孝文帝汉化改革、六朝文化、科学地理著述与南北制度整合，为隋唐统一积蓄条件。","q":"请结合实际场景说明：魏晋南北朝 · 裂变融合 的核心边界与落地判据是什么？","ev":"代表节点：赤壁之战与三国鼎立 / 曹魏九品官人法与屯田 / 诸葛亮南征与北伐 / 朝代键：sanguo、xijin、dongjin、nanbei","pts":["时段：220 — 581","含 4 朝：三国、西晋、东晋十六国、南北朝","站内大事记 103 条 · 古地名 181 处","人物档案 29 档"],"pre":[0],"next":[12,13,14,15],"tx":-201.8,"ty":222.9,"x3":238.9,"z3":54.5,"y3":-75,"paths":["full"]},{"idx":4,"id":"e4","t":"隋唐气象 · 开放鼎盛","g":3,"tier":1,"parent":0,"stage":"史事文献","stageFull":"史事文献","ch":"L2 · 历史时期","def":"隋重归一统、创三省六部与科举、凿大运河；唐承其制而开贞观、开元之盛，长安成为欧亚都会，玄奘西行、鉴真东渡与唐诗共同书写开放包容的文明高峰。","q":"请结合实际场景说明：隋唐气象 · 开放鼎盛 的核心边界与落地判据是什么？","ev":"代表节点：隋大运河与南北整合 / 三省六部与科举制创立 / 贞观之治与《唐律疏议》 / 朝代键：sui、tang","pts":["时段：581 — 907","含 2 朝：隋、唐","站内大事记 77 条 · 古地名 157 处","人物档案 21 档"],"pre":[0],"next":[16,17],"tx":-23.4,"ty":207.1,"x3":106.3,"z3":220.7,"y3":-49,"paths":["full"]},{"idx":5,"id":"e5","t":"宋元变革 · 多元一体","g":4,"tier":1,"parent":0,"stage":"史事文献","stageFull":"史事文献","ch":"L2 · 历史时期","def":"五代十国后宋辽夏金并立，交子、城市商业、理学与海贸承转并兴；元结束南北分裂，行省制、宣政院与京杭大运河把草原、高原、江南连为一体。","q":"请结合实际场景说明：宋元变革 · 多元一体 的核心边界与落地判据是什么？","ev":"代表节点：燕云十六州与五代十国地缘 / 澶渊之盟与宋辽夏并立 / 交子与宋代商业金融 / 朝代键：wudai、beisong、nansong、yuan","pts":["时段：907 — 1368","含 4 朝：五代十国、北宋、南宋、元","站内大事记 111 条 · 古地名 281 处","人物档案 24 档"],"pre":[0],"next":[18,19,20,21],"tx":190.1,"ty":221.9,"x3":-106.3,"z3":220.7,"y3":-75,"paths":["full"]},{"idx":6,"id":"e6","t":"明清鼎革 · 集权转型","g":5,"tier":1,"parent":0,"stage":"史事文献","stageFull":"史事文献","ch":"L2 · 历史时期","def":"明清皇权集权与疆域整合达于高峰，郑和远航、王阳明心学、一条鞭法与《四库全书》展现制度与文化成就；鸦片战争后被迫卷入近代世界体系。","q":"请结合实际场景说明：明清鼎革 · 集权转型 的核心边界与落地判据是什么？","ev":"代表节点：郑和下西洋与明代官方远航 / 《永乐大典》与明代文献工程 / 王阳明龙场悟道与知行合一 / 朝代键：ming、qing","pts":["时段：1368 — 1912","含 2 朝：明、清","站内大事记 101 条 · 古地名 262 处","人物档案 28 档"],"pre":[0],"next":[22,23],"tx":397.7,"ty":240.3,"x3":-238.9,"z3":54.5,"y3":-49,"paths":["full"]},{"idx":7,"id":"e7","t":"近现代 · 共和复兴","g":6,"tier":1,"parent":0,"stage":"史事文献","stageFull":"史事文献","ch":"L2 · 历史时期","def":"辛亥革命终结帝制，五四运动与中国共产党成立开启新民主主义革命；历经长征与全面抗战，1949 年建立中华人民共和国，改革开放后重回世界舞台中心。","q":"请结合实际场景说明：近现代 · 共和复兴 的核心边界与落地判据是什么？","ev":"代表节点：辛亥革命与共和肇建 / 五四运动与思想启蒙 / 红军长征与战略转移 / 朝代键：roc、prc","pts":["时段：1912 — 2027","含 2 朝：中华民国、中华人民共和国","站内大事记 36 条 · 古地名 705 处","人物档案 5 档"],"pre":[0],"next":[24,25],"tx":573.2,"ty":255.8,"x3":-191.5,"z3":-152.8,"y3":-75,"paths":["full"]},{"idx":8,"id":"dyn_zhanguo","t":"战国","g":0,"tier":2,"parent":1,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"公元前403年周威烈王册命韩、赵、魏为诸侯（《资治通鉴》开篇），前386年田氏代齐，战国七雄（秦、楚、齐、燕、赵、魏、韩）并立争雄。各国推行变法、修筑长城、兴修水利，百家争鸣；秦经商鞅变法与并巴蜀后崛起，秦王嬴政自前230年至前221年十年间次第攻灭韩、赵、魏、楚、燕、齐，终结列国纷争。","q":"请结合实际场景说明：战国 的核心边界与落地判据是什么？","ev":"站内人物：孟子、商鞅、孙膑、屈原、白起、李牧、王翦 / 里程碑示例：-403 周威烈王命韩、赵、魏为诸侯（三家分晋）","pts":["起止：-403 — -221","都城/中心：咸阳（秦）· 洛阳（周）· 七雄都城","站内大事记 36 条","古地名/聚落 43 处"],"pre":[1],"next":[37,38,61,62],"tx":-584.9,"ty":20,"x3":0,"z3":-185,"y3":88,"paths":["full"],"_leafIds":[37,38,61,62]},{"idx":9,"id":"dyn_qin","t":"秦","g":1,"tier":2,"parent":2,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"秦灭六国，首次建立大一统的中央集权帝国，分天下为三十六郡（后增至四十余郡），推行书同文、车同轨、统一度量衡。蒙恬北逐匈奴收河套、筑长城与秦直道；南开灵渠平百越，置南海、桂林、象郡。前209年陈胜吴广起义，秦亡后楚汉相争。","q":"请结合实际场景说明：秦 的核心边界与落地判据是什么？","ev":"站内人物：秦始皇、蒙恬、项羽、陈胜、李斯 / 里程碑示例：-221 王贲受齐王建降，秦王嬴政统一六国称始皇帝，行郡县、书同文车同轨","pts":["起止：-221 — -202","都城/中心：咸阳","站内大事记 12 条","古地名/聚落 40 处"],"pre":[2],"next":[46,47,48],"tx":-503,"ty":20,"x3":85,"z3":-164.3,"y3":88,"paths":["full"],"_leafIds":[46,47,48]},{"idx":10,"id":"dyn_xihan","t":"西汉","g":1,"tier":2,"parent":2,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"汉初郡国并行、与匈奴和亲；武帝北击匈奴，开河西走廊与丝绸之路，南平南越，东置朝鲜四郡，宣帝时设西域都护府。8 年王莽代汉建新，23 年新亡。","q":"请结合实际场景说明：西汉 的核心边界与落地判据是什么？","ev":"站内人物：刘邦、韩信、张良、汉文帝、汉武帝、张骞、卫青 / 里程碑示例：-202 韩信等垓下十面埋伏灭项羽，汉高祖刘邦称帝，旋都关中","pts":["起止：-202 — 25","都城/中心：长安","站内大事记 37 条","古地名/聚落 63 处"],"pre":[2],"next":[26,49,50,51],"tx":-421.1,"ty":-28,"x3":144.6,"z3":-115.3,"y3":122,"paths":["exchange","full"],"_leafIds":[26,49,50,51]},{"idx":11,"id":"dyn_donghan","t":"东汉","g":1,"tier":2,"parent":2,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"光武中兴后定都洛阳，经明章之治至永元之隆达极盛。班超经营西域，窦宪勒石燕然，北匈奴西迁；蔡伦改进造纸术。中后期外戚宦官交替专权，党锢之祸后黄巾起义，董卓入京，群雄割据。","q":"请结合实际场景说明：东汉 的核心边界与落地判据是什么？","ev":"站内人物：刘秀、班超、曹操、周瑜、吕布、袁绍、孙策 / 里程碑示例：25 赤眉军入长安覆灭更始政权；萧王刘秀于鄗城称帝兴复汉室，定都洛阳","pts":["起止：25 — 220","都城/中心：洛阳","站内大事记 36 条","古地名/聚落 49 处"],"pre":[2],"next":[27,28,29],"tx":-339.2,"ty":20,"x3":179.1,"z3":-46.3,"y3":88,"paths":["full"],"_leafIds":[27,28,29]},{"idx":12,"id":"dyn_sanguo","t":"三国","g":2,"tier":2,"parent":3,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"赤壁之战后形成魏、蜀、吴三足鼎立：曹魏据中原与西北并置西域长史，蜀汉据巴蜀与南中、诸葛亮数度北伐，孙吴据江东、荆南与交广。263 年魏灭蜀，265 年司马炎代魏建晋，280 年西晋灭吴。","q":"请结合实际场景说明：三国 的核心边界与落地判据是什么？","ev":"站内人物：刘备、孙权、诸葛亮、关羽、陆逊、司马懿、张飞 / 里程碑示例：220 魏王曹操病逝；曹丕采陈群议行九品官人法，旋迫汉献帝禅让建曹魏","pts":["起止：220 — 280","都城/中心：洛阳 / 成都 / 建业","站内大事记 20 条","古地名/聚落 42 处"],"pre":[3],"next":[63,64,65],"tx":-269.1,"ty":20,"x3":170,"z3":-73,"y3":88,"paths":["full"],"_leafIds":[63,64,65]},{"idx":13,"id":"dyn_xijin","t":"西晋","g":2,"tier":2,"parent":3,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"司马炎代魏建晋，280 年灭吴重归一统。分封宗室引发八王之乱，并州匈奴汉赵与巴蜀成汉先后割据；311 年永嘉之乱洛阳陷落，316 年长安失守西晋亡。","q":"请结合实际场景说明：西晋 的核心边界与落地判据是什么？","ev":"站内人物：羊祜、杜预、祖逖、刘琨 / 里程碑示例：280 西晋灭吴，三国归晋；颁占田制与罢州郡兵，开启“太康之治”","pts":["起止：280 — 316","都城/中心：洛阳","站内大事记 13 条","古地名/聚落 40 处"],"pre":[3],"next":[66],"tx":-222.3,"ty":-28,"x3":185,"z3":2.7,"y3":122,"paths":["full"],"_leafIds":[66]},{"idx":14,"id":"dyn_dongjin","t":"东晋十六国","g":2,"tier":2,"parent":3,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"衣冠南渡，司马睿在建康重建晋室；北方汉赵于 319 年分裂为刘曜前赵与石勒后赵，与河西张氏前凉、代北拓跋代国、辽东慕容前燕、巴蜀成汉并立。329 年石勒灭前赵统一北方大部；后赵崩溃后形成前秦与前燕东西对峙；376 年前秦苻坚统一北方，383 年淝水之战败于谢玄北府兵后北方再分裂，鲜卑拓跋珪复国建北魏崛起。","q":"请结合实际场景说明：东晋十六国 的核心边界与落地判据是什么？","ev":"站内人物：王羲之、谢安、陶渊明、桓温、苻坚、谢玄、石勒 / 里程碑示例：317 司马睿在建康即晋王位建东晋；河西前凉、代北代国、辽东前燕并立","pts":["起止：317 — 420","都城/中心：建康（东晋）","站内大事记 34 条","古地名/聚落 48 处"],"pre":[3],"next":[67,68],"tx":-187.2,"ty":20,"x3":167.8,"z3":77.9,"y3":88,"paths":["full"],"_leafIds":[67,68]},{"idx":15,"id":"dyn_nanbei","t":"南北朝","g":2,"tier":2,"parent":3,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"420 年刘裕代晋建宋，南朝历宋、齐、梁、陈；北方北魏太武帝拓跋焘先后灭胡夏（431）、北燕（436）、北凉（439），于 439 年正式统一北方，结束五胡十六国。534 年北魏分裂为东魏、西魏，又分别为北齐、北周所代。","q":"请结合实际场景说明：南北朝 的核心边界与落地判据是什么？","ev":"站内人物：刘裕、北魏孝文帝、祖冲之、郦道元、萧衍、高欢、宇文泰 / 里程碑示例：420 刘裕代晋建宋，南朝开始","pts":["起止：420 — 581","都城/中心：平城→洛阳（北朝）/ 建康（南朝）","站内大事记 36 条","古地名/聚落 51 处"],"pre":[3],"next":[39,69,70],"tx":-128.7,"ty":-28,"x3":121.5,"z3":139.5,"y3":122,"paths":["full"],"_leafIds":[39,69,70]},{"idx":16,"id":"dyn_sui","t":"隋","g":3,"tier":2,"parent":4,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"581 年杨坚代周建隋，589 年灭陈结束近三百年南北分裂。废郡存州（后改州为郡），创立三省六部与科举制，营建东都洛阳，开凿贯通南北的大运河，西破吐谷浑置河源、西海等郡；隋末三征高句丽引发群雄并起。","q":"请结合实际场景说明：隋 的核心边界与落地判据是什么？","ev":"站内人物：杨坚、隋炀帝 / 里程碑示例：581 杨坚迫周静帝禅让建隋，旋营新都大兴；立三省六部，颁《开皇律》","pts":["起止：581 — 618","都城/中心：大兴（长安）","站内大事记 13 条","古地名/聚落 47 处"],"pre":[4],"next":[30,52],"tx":-70.2,"ty":20,"x3":113.3,"z3":146.3,"y3":88,"paths":["full"],"_leafIds":[30,52]},{"idx":17,"id":"dyn_tang","t":"唐","g":3,"tier":2,"parent":4,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"盛唐设安西、北庭、安北、安东、安南等都护府，长安是当时世界最大的都市；690—705 年武则天改唐为周（武周），定都神都洛阳。755 年安史之乱后，河西、陇右与西域先后陷于吐蕃，藩镇割据，直至 907 年朱温代唐。","q":"请结合实际场景说明：唐 的核心边界与落地判据是什么？","ev":"站内人物：唐太宗、李靖、玄奘、武则天、唐玄宗、王维、李白 / 里程碑示例：618 隋炀帝江都遇弑后，唐王李渊迫隋恭帝杨侑禅让，于长安称帝建立唐朝","pts":["起止：618 — 907","都城/中心：长安","站内大事记 64 条","古地名/聚落 110 处"],"pre":[4],"next":[31,32,33,53,54,55],"tx":23.4,"ty":-28,"x3":43.8,"z3":179.8,"y3":122,"paths":["full"],"_leafIds":[31,32,33,53,54,55]},{"idx":18,"id":"dyn_wudai","t":"五代十国","g":4,"tier":2,"parent":5,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"907 年朱温代唐，中原五十余年间后梁、后唐、后晋、后汉、后周五代更迭，南方及河东先后出现前蜀、后蜀、吴、南唐、吴越、闽、楚、南汉、荆南、北汉十国。936 年石敬瑭割燕云十六州予契丹，939 年安南脱离，为此后数百年边疆格局埋下伏笔。","q":"请结合实际场景说明：五代十国 的核心边界与落地判据是什么？","ev":"站内人物：李存勖、柴荣、李煜 / 里程碑示例：907 朱温代唐建后梁；王建在成都称帝建前蜀，契丹耶律阿保机称汗","pts":["起止：907 — 960","都城/中心：开封","站内大事记 23 条","古地名/聚落 52 处"],"pre":[5],"next":[71],"tx":105.3,"ty":20,"x3":33.3,"z3":182,"y3":88,"paths":["full"],"_leafIds":[71]},{"idx":19,"id":"dyn_beisong","t":"北宋","g":4,"tier":2,"parent":5,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"陈桥兵变后用近二十年平定荆湖、后蜀、南汉、南唐、吴越、北汉，结束五代十国；两次北伐失利，燕云十六州终为辽有，与辽、西夏、大理长期并立。历经仁宗盛治与熙宁变法，经济文化高度繁荣。","q":"请结合实际场景说明：北宋 的核心边界与落地判据是什么？","ev":"站内人物：赵匡胤、范仲淹、欧阳修、王安石、司马光、苏轼、寇准 / 里程碑示例：960 殿前都点检赵匡胤发动陈桥兵变，回师开封受后周恭帝禅位，建立北宋","pts":["起止：960 — 1127","都城/中心：东京开封府","站内大事记 36 条","古地名/聚落 90 处"],"pre":[5],"next":[40,72,73],"tx":152.1,"ty":-28,"x3":-43.8,"z3":179.8,"y3":122,"paths":["full"],"_leafIds":[40,72,73]},{"idx":20,"id":"dyn_nansong","t":"南宋","g":4,"tier":2,"parent":5,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"宋室南渡，以临安为行在，与金以淮河—大散关为界。北方蒙古崛起，1234 年宋蒙联军灭金后，蒙古连灭大理、吐蕃归附，南宋独支四十余年，终于崖山。","q":"请结合实际场景说明：南宋 的核心边界与落地判据是什么？","ev":"站内人物：李清照、岳飞、陆游、辛弃疾、文天祥、韩世忠、宋高宗 / 里程碑示例：1127 徽钦北狩后康王赵构即位于南京应天府，延续宋室，南宋开启","pts":["起止：1127 — 1279","都城/中心：临安","站内大事记 30 条","古地名/聚落 75 处"],"pre":[5],"next":[41,74,75],"tx":222.3,"ty":20,"x3":-113.3,"z3":146.3,"y3":88,"paths":["full"],"_leafIds":[41,74,75]},{"idx":21,"id":"dyn_yuan","t":"元","g":4,"tier":2,"parent":5,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"1271 年忽必烈定国号为大元，1279 年崖山灭南宋一统全国，至元、大德间守成致治。首次将西藏（宣政院辖地）、云南、漠北、东北纳入同一中央政权，设中书省与十行省，置澎湖巡检司，大都成为欧亚陆海贸易与文化交流枢纽。","q":"请结合实际场景说明：元 的核心边界与落地判据是什么？","ev":"站内人物：成吉思汗、忽必烈、耶律楚材、马可·波罗 / 里程碑示例：1279 张弘范于崖山海战灭南宋，元朝统一全国","pts":["起止：1279 — 1368","都城/中心：大都","站内大事记 22 条","古地名/聚落 64 处"],"pre":[5],"next":[42,76],"tx":280.8,"ty":-28,"x3":-163.1,"z3":87.4,"y3":122,"paths":["full"],"_leafIds":[42,76]},{"idx":22,"id":"dyn_ming","t":"明","g":5,"tier":2,"parent":6,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"历经洪武、永乐、仁宣之治与弘治中兴，前期设奴儿干都司、哈密卫、交趾布政司，郑和七下西洋；土木堡之变后收缩至长城、辽东，北御蒙古、东南抗倭；1616 年后金崛起，萨尔浒之战后辽东尽失。","q":"请结合实际场景说明：明 的核心边界与落地判据是什么？","ev":"站内人物：朱元璋、朱棣、郑和、于谦、王阳明、戚继光、俞大猷 / 里程碑示例：1368 朱元璋于应天称帝建明；徐达北伐克大都，元廷北迁","pts":["起止：1368 — 1644","都城/中心：顺天府（北京）","站内大事记 45 条","古地名/聚落 122 处"],"pre":[6],"next":[34,35,36,56],"tx":350.9,"ty":20,"x3":-167.8,"z3":77.9,"y3":88,"paths":["full"],"_leafIds":[34,35,36,56]},{"idx":23,"id":"dyn_qing","t":"清","g":5,"tier":2,"parent":6,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"1644 年入关后，历康熙、雍正、乾隆三朝逐步奠定版图：收台湾、定漠北、平青海、设驻藏大臣、平定天山南北。1840 年后屡遭列强侵略，外东北与伊犁西境割让。","q":"请结合实际场景说明：清 的核心边界与落地判据是什么？","ev":"站内人物：康熙帝、林则徐、曾国藩、左宗棠、努尔哈赤、皇太极、雍正帝 / 里程碑示例：1644 山海关总兵吴三桂降清开关，多尔衮率清军大败李自成大顺军，定都北京","pts":["起止：1644 — 1912","都城/中心：京师（北京）","站内大事记 56 条","古地名/聚落 140 处"],"pre":[6],"next":[57,58,59,60],"tx":444.5,"ty":-28,"x3":-185,"z3":2.7,"y3":122,"paths":["full"],"_leafIds":[57,58,59,60]},{"idx":24,"id":"dyn_roc","t":"中华民国","g":6,"tier":2,"parent":7,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"1912 年辛亥革命终结二千年帝制，共和肇始。历经北洋军阀割据、护法运动、国民革命军北伐、十年建设、十四年抗日战争与台湾光复，至 1946—1949 年解放战争。","q":"请结合实际场景说明：中华民国 的核心边界与落地判据是什么？","ev":"站内人物：孙中山、蒋介石、张作霖 / 里程碑示例：1912 孙中山于南京就职建中华民国；清帝溥仪退位，二千年帝制终结","pts":["起止：1912 — 1949","都城/中心：北京→南京","站内大事记 24 条","古地名/聚落 348 处"],"pre":[7],"next":[43,77,78,79],"tx":538.1,"ty":20,"x3":-165.5,"z3":-82.7,"y3":88,"paths":["full"],"_leafIds":[43,77,78,79]},{"idx":25,"id":"dyn_prc","t":"中华人民共和国","g":6,"tier":2,"parent":7,"stage":"史事文献","stageFull":"史事文献","ch":"L3 · 朝代","def":"1949 年成立。改革开放以来经济高速发展，香港、澳门回归，成为世界第二大经济体。","q":"请结合实际场景说明：中华人民共和国 的核心边界与落地判据是什么？","ev":"站内人物：毛泽东、邓小平 / 里程碑示例：1949 毛泽东于天安门宣告中华人民共和国成立","pts":["起止：1949 — 2027","都城/中心：北京","站内大事记 12 条","古地名/聚落 357 处"],"pre":[7],"next":[44,45],"tx":608.3,"ty":-28,"x3":-117.4,"z3":-143,"y3":122,"paths":["full"],"_leafIds":[44,45]},{"idx":26,"id":"x_zhangqian","t":"张骞出使西域与丝路开辟","g":1,"tier":3,"parent":10,"stage":"人物行迹","stageFull":"人物行迹","ch":"L4 · 人物行迹","def":"张骞两度出使西域，凿空汉与中亚诸国交通，史称“凿空丝绸之路”；站内行迹以 9 站呈现其出使与归汉。","q":"请结合实际场景说明：张骞出使西域与丝路开辟 的核心边界与落地判据是什么？","ev":"行迹路线 zhangqian：张骞（9 站） / 站内史事 xihan:-138 张骞出使西域","pts":["凿空西域","9 站行迹路线","汉与中亚直接往来","丝绸之路的起点事件"],"pre":[10],"next":[],"tx":-456.2,"ty":-418.3,"x3":150.6,"z3":-214.4,"y3":258,"paths":["evidence","exchange","full"]},{"idx":27,"id":"d_cailun","t":"蔡伦改进造纸术","g":1,"tier":3,"parent":11,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"蔡伦奏进改进造纸术，以树皮、麻头、敝布、鱼网为原料制成“蔡侯纸”，书写材料轻便廉价，推动知识扩散与文教普及。","q":"请结合实际场景说明：蔡伦改进造纸术 的核心边界与落地判据是什么？","ev":"站内史事 donghan:105：蔡伦奏进改进造纸术（蔡侯纸）","pts":["蔡侯纸原料与工艺","书写载体革命","降低典籍传抄成本","影响后世造纸与印刷文明"],"pre":[11],"next":[],"tx":-362.6,"ty":-399.4,"x3":236.7,"z3":-112.4,"y3":243,"paths":["evidence","full"]},{"idx":28,"id":"d_banchao","t":"班超经营西域与甘英出使大秦","g":1,"tier":3,"parent":11,"stage":"人物行迹","stageFull":"人物行迹","ch":"L4 · 人物行迹","def":"班超自 73 年出使西域，经营三十余年复通丝路；97 年遣甘英出使大秦（罗马），东汉声威远达中亚与波斯湾。","q":"请结合实际场景说明：班超经营西域与甘英出使大秦 的核心边界与落地判据是什么？","ev":"站内史事 donghan:73 班超出使西域 / 站内史事 donghan:97 甘英出使大秦","pts":["复通西域丝绸之路","甘英出使大秦","班勇续通西域","陆上通道的维系"],"pre":[11],"next":[],"tx":-339.2,"ty":-424.5,"x3":271.1,"z3":-70.1,"y3":258,"paths":["evidence","exchange","full"]},{"idx":29,"id":"d_zhangheng","t":"张衡地动仪与汉代天学","g":1,"tier":3,"parent":11,"stage":"器物文艺","stageFull":"器物文艺","ch":"L4 · 器物文艺","def":"张衡造候风地动仪与浑天仪，以机械传感测知地震方位并观测天体运行，体现汉代科技制造与宇宙观。","q":"请结合实际场景说明：张衡地动仪与汉代天学 的核心边界与落地判据是什么？","ev":"站内史事 donghan:132：张衡造候风地动仪与浑天仪","pts":["候风地动仪","浑天仪与天球测量","机械传感的早期实践","汉代科学的高峰"],"pre":[11],"next":[],"tx":-315.8,"ty":-389.5,"x3":297.4,"z3":-18.8,"y3":273,"paths":["evidence","full"]},{"idx":30,"id":"sui_yunhe","t":"隋大运河与南北整合","g":3,"tier":3,"parent":16,"stage":"地理空间","stageFull":"地理空间","ch":"L4 · 地理空间","def":"隋炀帝营建东都洛阳，605 年开通济渠、608 年开永济渠、610 年凿江南河，以洛阳为中心贯通南北，奠定此后千年漕运格局。","q":"请结合实际场景说明：隋大运河与南北整合 的核心边界与落地判据是什么？","ev":"站内史事 sui:605/608/610 开凿运河 / 站内原文摘录 sui:605","pts":["以洛阳为中心的运河网","通济渠、永济渠、江南河","沟通海河、黄河、淮河、长江、钱塘江","南北经济整合"],"pre":[16],"next":[],"tx":-81.9,"ty":-395.6,"x3":179.3,"z3":191,"y3":273,"paths":["evidence","full"]},{"idx":31,"id":"t_xuanzang","t":"玄奘西行与鉴真东渡","g":3,"tier":3,"parent":17,"stage":"人物行迹","stageFull":"人物行迹","ch":"L4 · 人物行迹","def":"645 年玄奘自天竺载经归长安译经；753 年鉴真第六次东渡日本传播律宗与唐文化。站内玄奘行迹 12 站。","q":"请结合实际场景说明：玄奘西行与鉴真东渡 的核心边界与落地判据是什么？","ev":"行迹路线 xuanzang：玄奘（12 站） / 站内史事 tang:645 玄奘归长安、753 鉴真东渡","pts":["玄奘西行求法与译经","鉴真东渡日本","佛教中国化与东亚文化交流","12 站行迹路线"],"pre":[17],"next":[],"tx":-35.1,"ty":-383.9,"x3":171.5,"z3":198,"y3":228,"paths":["evidence","exchange","full"]},{"idx":32,"id":"t_changan","t":"盛唐长安与丝路都会","g":3,"tier":3,"parent":17,"stage":"地理空间","stageFull":"地理空间","ch":"L4 · 地理空间","def":"开元盛世下长安为当时世界最大都市之一，安西、北庭都护府控扼西域，长安—河西—西域陆路畅通，大食、波斯、新罗、日本使者商旅云集。","q":"请结合实际场景说明：盛唐长安与丝路都会 的核心边界与落地判据是什么？","ev":"站内史事 tang:713 开元盛世、640 安西都护府、702 北庭都护府、747 高仙芝远征小勃律 / 站内史事 tang:751 怛罗斯之战","pts":["长安：国际都会","安西、北庭都护府","开元盛世","陆上丝路枢纽"],"pre":[17],"next":[],"tx":-11.7,"ty":-408,"x3":140,"z3":242.5,"y3":243,"paths":["evidence","exchange","full"]},{"idx":33,"id":"t_liangshui","t":"两税法与赋税转型","g":3,"tier":3,"parent":17,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"780 年杨炎推行两税法，按资产田亩与户等征收夏秋两税，由人丁本位转向财产本位，是继租庸调之后中国赋税制度的重大转型。","q":"请结合实际场景说明：两税法与赋税转型 的核心边界与落地判据是什么？","ev":"站内史事 tang:780 杨炎推行两税法","pts":["杨炎与两税法","由人丁税转向资产税","夏秋两征","影响宋明清财政"],"pre":[17],"next":[],"tx":11.7,"ty":-432,"x3":97.6,"z3":281.6,"y3":258,"paths":["evidence","full"]},{"idx":34,"id":"m_zhenghe","t":"郑和下西洋与明代官方远航","g":5,"tier":3,"parent":22,"stage":"地理空间","stageFull":"地理空间","ch":"L4 · 地理空间","def":"1405—1433 年郑和率宝船队自刘家港七下西洋，遍历东南亚、印度洋诸国，推动朝贡贸易与海上交流；1433 年后官方远航停罢。","q":"请结合实际场景说明：郑和下西洋与明代官方远航 的核心边界与落地判据是什么？","ev":"站内史事 ming:1405 首次下西洋、1433 末次下西洋","pts":["七下西洋","刘家港启航","朝贡贸易与海上外交","1433 年后官方远航终止"],"pre":[22],"next":[],"tx":315.8,"ty":-377.5,"x3":-197.1,"z3":172.6,"y3":228,"paths":["evidence","exchange","full"]},{"idx":35,"id":"m_yangming","t":"王阳明龙场悟道与知行合一","g":5,"tier":3,"parent":22,"stage":"人物行迹","stageFull":"人物行迹","ch":"L4 · 人物行迹","def":"1508 年王守仁贬贵州修文龙场悟道，创立“知行合一”心学；1519 年督兵平定宁王朱宸濠之乱。站内行迹 10 站。","q":"请结合实际场景说明：王阳明龙场悟道与知行合一 的核心边界与落地判据是什么？","ev":"行迹路线 wangyangming：王阳明（10 站） / 站内史事 ming:1508 龙场悟道、1519 平宸濠","pts":["龙场悟道","知行合一","心学与主体精神","10 站行迹路线"],"pre":[22],"next":[],"tx":339.2,"ty":-400.5,"x3":-241.7,"z3":141.4,"y3":243,"paths":["evidence","full"]},{"idx":36,"id":"m_zhangjuzheng","t":"张居正一条鞭法与隆庆开关","g":5,"tier":3,"parent":22,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1567 年“隆庆开关”开放福建月港海外贸易，1571 年隆庆和议开大同互市；1581 年张居正清丈田亩推行一条鞭法，赋役合并折银征收。","q":"请结合实际场景说明：张居正一条鞭法与隆庆开关 的核心边界与落地判据是什么？","ev":"站内史事 ming:1567 隆庆开关、1571 隆庆和议、1581 一条鞭法","pts":["隆庆开关与月港","隆庆和议与互市","一条鞭法赋役折银","白银经济与财政改革"],"pre":[22],"next":[],"tx":362.6,"ty":-423.4,"x3":-281,"z3":99.2,"y3":258,"paths":["evidence","exchange","full"]},{"idx":37,"id":"z_baijia","t":"百家争鸣与诸子思想","g":0,"tier":3,"parent":8,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"战国列国竞争催生儒、道、法、兵、名、墨诸家，士人游说著书，形成中华思想元典与士人政治传统。","q":"请结合实际场景说明：百家争鸣与诸子思想 的核心边界与落地判据是什么？","ev":"人物档案：孟子、商鞅、孙膑、屈原 / 战国 summary：百家争鸣","pts":["儒墨道法兵诸家并起","孟子仁政民本","屈原楚辞开骚体","站内 7 位战国人物档案"],"pre":[8],"next":[],"tx":-620,"ty":-358.8,"x3":-73.7,"z3":-251.4,"y3":228,"paths":["evidence","full"]},{"idx":38,"id":"z_dajiang","t":"都江堰与郑国渠：战国水利工程","g":0,"tier":3,"parent":8,"stage":"地理空间","stageFull":"地理空间","ch":"L4 · 地理空间","def":"秦蜀守李冰修都江堰，韩水工郑国凿三百里郑国渠，成都平原与关中变为沃野，为大一统提供粮秣与人口基础。","q":"请结合实际场景说明：都江堰与郑国渠：战国水利工程 的核心边界与落地判据是什么？","ev":"站内史事 zhanguo:-256：李冰修筑都江堰 / 站内史事 zhanguo:-246：郑国渠三百里","pts":["都江堰：成都平原水利枢纽","郑国渠：关中沃野","水利与农业国家能力","空间工程支撑兼并战争"],"pre":[8],"next":[],"tx":-596.6,"ty":-384.7,"x3":-26.6,"z3":-278.7,"y3":243,"paths":["evidence","full"]},{"idx":39,"id":"nb_science","t":"祖冲之与郦道元：南北朝科学地理","g":2,"tier":3,"parent":15,"stage":"地理空间","stageFull":"地理空间","ch":"L4 · 地理空间","def":"祖冲之精确推算圆周率并制定《大明历》，郦道元撰《水经注》系统记述河流水系与沿线地理，代表南北朝科学与地理书写高峰。","q":"请结合实际场景说明：祖冲之与郦道元：南北朝科学地理 的核心边界与落地判据是什么？","ev":"人物档案：祖冲之（429—500）、郦道元（466—527） / 站内南北朝人物列表","pts":["祖冲之圆周率与大明历","郦道元《水经注》","河流水系地理书写","人物档案：祖冲之、郦道元"],"pre":[15],"next":[],"tx":-152.1,"ty":-382.5,"x3":206.3,"z3":161.5,"y3":228,"paths":["evidence","full"]},{"idx":40,"id":"bs_jiaozi","t":"交子与宋代商业金融","g":4,"tier":3,"parent":19,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1023 年成都设益州交子务，发行世界最早官方纸币“交子”；北宋城市商业、榷场与海外贸易繁荣，货币信用与市场网络达到新高度。","q":"请结合实际场景说明：交子与宋代商业金融 的核心边界与落地判据是什么？","ev":"站内史事 beisong:1023：益州交子务发行交子","pts":["益州交子务","世界最早官方纸币","城市商业与榷场","宋代经济繁荣"],"pre":[19],"next":[],"tx":128.7,"ty":-430.9,"x3":-12.8,"z3":261.7,"y3":258,"paths":["evidence","full"]},{"idx":41,"id":"ns_zhuxi","t":"朱熹理学与鹅湖之会","g":4,"tier":3,"parent":20,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1175 年朱熹与陆九渊鹅湖之会论学；朱熹集理学之大成，后经 1313 年元仁宗诏复科举、以程朱理学取士，成为元明清官方学术。","q":"请结合实际场景说明：朱熹理学与鹅湖之会 的核心边界与落地判据是什么？","ev":"站内史事 nansong:1175 鹅湖之会、1197 庆元党禁 / 站内史事 yuan:1313 以程朱理学取士","pts":["鹅湖之会","朱熹集理学大成","程朱理学官学化","书院与学术争论"],"pre":[20],"next":[],"tx":198.9,"ty":-381.4,"x3":-118.4,"z3":233.7,"y3":228,"paths":["evidence","full"]},{"idx":42,"id":"y_tonghuihe","t":"郭守敬通惠河与海上漕运","g":4,"tier":3,"parent":21,"stage":"地理空间","stageFull":"地理空间","ch":"L4 · 地理空间","def":"1283 年元廷开江南刘家港至直沽海上漕运，1293 年郭守敬凿通惠河，京杭大运河全线贯通；大都成为欧亚陆海贸易与文化枢纽，马可·波罗旅华见闻广传。","q":"请结合实际场景说明：郭守敬通惠河与海上漕运 的核心边界与落地判据是什么？","ev":"站内史事 yuan:1283 海上漕运、1293 通惠河 / 站内史事 nansong:1275 马可·波罗随元廷南返","pts":["海上漕运航线","郭守敬开凿通惠河","京杭大运河全线贯通","大都：欧亚陆海枢纽"],"pre":[21],"next":[],"tx":269.1,"ty":-391.3,"x3":-218.1,"z3":145.1,"y3":273,"paths":["evidence","exchange","full"]},{"idx":43,"id":"roc_wusi","t":"五四运动与思想启蒙","g":6,"tier":3,"parent":24,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1919 年巴黎和会外交失利引发五四运动；1921 年中国共产党成立。新文化、马克思主义传播与反帝反封建运动汇流，重塑现代中国思想版图。","q":"请结合实际场景说明：五四运动与思想启蒙 的核心边界与落地判据是什么？","ev":"站内史事 roc:1919 五四运动、roc:1921 中共一大","pts":["五四运动","新文化运动","马克思主义传播","1921 年中国共产党成立"],"pre":[24],"next":[],"tx":503,"ty":-379.4,"x3":-257.9,"z3":-46.4,"y3":273,"paths":["evidence","exchange","full"]},{"idx":44,"id":"prc_reform","t":"改革开放与经济特区","g":6,"tier":3,"parent":25,"stage":"地理空间","stageFull":"地理空间","ch":"L4 · 地理空间","def":"1978 年中共十一届三中全会开启改革开放；1980 年设深圳、珠海、汕头、厦门四大经济特区，1990 年开发开放上海浦东新区，沿海开放格局形成。","q":"请结合实际场景说明：改革开放与经济特区 的核心边界与落地判据是什么？","ev":"站内史事 prc:1978 十一届三中全会、1980 四大经济特区、1990 浦东","pts":["十一届三中全会","四大经济特区","浦东开发开放","沿海开放格局"],"pre":[25],"next":[],"tx":596.6,"ty":-408.7,"x3":-184.7,"z3":-185.8,"y3":258,"paths":["evidence","exchange","full"]},{"idx":45,"id":"prc_huigui","t":"港澳回归与加入 WTO","g":6,"tier":3,"parent":25,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1997 年中国对香港恢复行使主权，1999 年对澳门恢复行使主权，“一国两制”落地；2001 年中国加入世界贸易组织，深度融入全球经济体系。","q":"请结合实际场景说明：港澳回归与加入 WTO 的核心边界与落地判据是什么？","ev":"站内史事 prc:1997 香港回归、1999 澳门回归、2001 加入 WTO","pts":["1997 香港回归","1999 澳门回归","一国两制","2001 加入 WTO"],"pre":[25],"next":[],"tx":620,"ty":-370.8,"x3":-156.4,"z3":-232.3,"y3":273,"paths":["evidence","exchange","full"]},{"idx":46,"id":"q_junxian","t":"大一统郡县制与书同文","g":1,"tier":3,"parent":9,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"秦并天下后废分封、行郡县，分三十六郡（后增至四十余郡），统一文字、车轨与度量衡，确立中央集权国家基本框架。","q":"请结合实际场景说明：大一统郡县制与书同文 的核心边界与落地判据是什么？","ev":"站内史事 qin:-221：统一六国称始皇帝，行郡县、书同文车同轨 / 站内原文摘录 qin:-221","pts":["行郡县、废分封","书同文、车同轨","统一度量衡","中央集权制度的原点"],"pre":[9],"next":[],"tx":-526.4,"ty":-401.8,"x3":74.3,"z3":-251.2,"y3":288,"paths":["evidence","full"]},{"idx":47,"id":"q_greatwall","t":"长城·直道·灵渠：秦帝国的空间工程","g":1,"tier":3,"parent":9,"stage":"地理空间","stageFull":"地理空间","ch":"L4 · 地理空间","def":"蒙恬北击匈奴收河套并连筑长城，修九原至云阳秦直道；南开灵渠通湘漓，平岭南置桂林、象、南海三郡。","q":"请结合实际场景说明：长城·直道·灵渠：秦帝国的空间工程 的核心边界与落地判据是什么？","ev":"站内史事 qin:-215 北击匈奴筑长城 / 站内史事 qin:-212 修秦直道","pts":["蒙恬收复河套","万里长城与秦直道","灵渠沟通湘漓","岭南三郡纳入版图"],"pre":[9],"next":[],"tx":-503,"ty":-367.4,"x3":128.7,"z3":-248.7,"y3":228,"paths":["evidence","full"]},{"idx":48,"id":"q_yuxi","t":"传国玉玺：受命于天的皇权符号","g":1,"tier":3,"parent":9,"stage":"器物文艺","stageFull":"器物文艺","ch":"L4 · 器物文艺","def":"以和氏璧制玺，刻“受命于天，既寿永昌”，成为帝制合法性象征；站内专题以 13 站追踪其从战国至五代后唐的流转。","q":"请结合实际场景说明：传国玉玺：受命于天的皇权符号 的核心边界与落地判据是什么？","ev":"专题国器 yuxi：传国玉玺（13 站） / 站内人物档案：传国玉玺","pts":["和氏璧与玉玺形制","受命于天、既寿永昌","皇权合法性的物化符号","13 站流转至五代后唐"],"pre":[9],"next":[],"tx":-479.6,"ty":-392.9,"x3":184.5,"z3":-234,"y3":243,"paths":["evidence","full"]},{"idx":49,"id":"x_tuien","t":"推恩令与独尊儒术","g":1,"tier":3,"parent":10,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"汉武帝采主父偃推恩令削弱诸侯，纳董仲舒议独尊儒术、置太学举孝廉，完成中央集权与官方意识形态建构。","q":"请结合实际场景说明：推恩令与独尊儒术 的核心边界与落地判据是什么？","ev":"站内史事 xihan:-127：推恩令 / 站内史事 xihan:-134：独尊儒术、置博士弟子","pts":["推恩令分化诸侯","独尊儒术与太学","察举孝廉选官","儒法合流的国家治理"],"pre":[10],"next":[],"tx":-432.8,"ty":-383.7,"x3":201.4,"z3":-194.6,"y3":273,"paths":["evidence","full"]},{"idx":50,"id":"x_shiji","t":"《史记》与纪传体通史","g":1,"tier":3,"parent":10,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"司马迁撰成《史记》，开创纪传体通史体例，记事上起黄帝下至汉武帝，奠定此后二十四史与史官传统。","q":"请结合实际场景说明：《史记》与纪传体通史 的核心边界与落地判据是什么？","ev":"站内史事 xihan:-91：太史令司马迁撰成《史记》 / 人物档案：司马迁","pts":["纪传体通史开创","本纪、世家、列传结构","究天人之际，通古今之变","人物档案：司马迁"],"pre":[10],"next":[],"tx":-409.4,"ty":-409,"x3":249.6,"z3":-162.9,"y3":288,"paths":["evidence","full"]},{"idx":51,"id":"x_xiannhu","t":"西域都护府与昭宣中兴","g":1,"tier":3,"parent":10,"stage":"地理空间","stageFull":"地理空间","ch":"L4 · 地理空间","def":"前60年汉设西域都护府，郑吉首任，西域正式纳入版图；昭宣时期赵充国河湟军屯、呼韩邪朝汉、昭君出塞，边疆趋于稳定。","q":"请结合实际场景说明：西域都护府与昭宣中兴 的核心边界与落地判据是什么？","ev":"站内史事 xihan:-60：设西域都护府 / 站内史事 xihan:-61 河湟军屯、-51 呼韩邪朝汉、-33 昭君出塞","pts":["郑吉首任西域都护","西域纳入汉朝版图","赵充国河湟军屯","昭君出塞与汉匈和亲"],"pre":[10],"next":[],"tx":-386,"ty":-374.2,"x3":242.5,"z3":-99.2,"y3":228,"paths":["evidence","full"]},{"idx":52,"id":"sui_keju","t":"三省六部与科举制创立","g":3,"tier":3,"parent":16,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"581 年隋立三省六部、颁《开皇律》；589 年灭陈结束近三百年分裂；605 年始设进士科，科举取士制度延续至 1905 年。","q":"请结合实际场景说明：三省六部与科举制创立 的核心边界与落地判据是什么？","ev":"站内史事 sui:581 立三省六部 / 站内史事 sui:589 隋灭陈统一","pts":["三省六部制","《开皇律》","589 年统一全国","605 年始设进士科"],"pre":[16],"next":[],"tx":-58.5,"ty":-419.8,"x3":149.6,"z3":236.7,"y3":288,"paths":["evidence","full"]},{"idx":53,"id":"t_zhenguan","t":"贞观之治与《唐律疏议》","g":3,"tier":3,"parent":17,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"627 年唐太宗改元贞观，任贤纳谏、完善制度，630 年灭东突厥被尊为天可汗；653 年《唐律疏议》颁行，集礼法之大成。","q":"请结合实际场景说明：贞观之治与《唐律疏议》 的核心边界与落地判据是什么？","ev":"站内史事 tang:627 贞观之治、630 灭东突厥、653 唐律疏议 / 站内原文摘录 tang:630","pts":["贞观之治","天可汗体系","《唐律疏议》","律令制国家成熟"],"pre":[17],"next":[],"tx":35.1,"ty":-395.9,"x3":37.5,"z3":259.3,"y3":273,"paths":["evidence","full"]},{"idx":54,"id":"t_anshi","t":"安史之乱与唐由盛转衰","g":3,"tier":3,"parent":17,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"755 年安禄山自范阳起兵，756 年陷长安、玄宗奔蜀，763 年平定；河朔三镇割据、河西陇右陷于吐蕃，唐由盛转衰。站内专题 10 站。","q":"请结合实际场景说明：安史之乱与唐由盛转衰 的核心边界与落地判据是什么？","ev":"专题故事 anshi：安史之乱（10 站） / 站内原文摘录 tang:755/756","pts":["范阳起兵与马嵬驿","两京收复与平叛","河朔三镇割据","10 站专题故事"],"pre":[17],"next":[],"tx":58.5,"ty":-419.8,"x3":-12.9,"z3":279.7,"y3":288,"paths":["evidence","full"]},{"idx":55,"id":"t_poetry","t":"唐诗双璧：李白与杜甫","g":3,"tier":3,"parent":17,"stage":"器物文艺","stageFull":"器物文艺","ch":"L4 · 器物文艺","def":"李白与杜甫并称唐诗高峰，王维、高适、白居易、韩愈、柳宗元、刘禹锡共同构成唐代文脉。站内李白行迹 12 站，另有杜甫等档案。","q":"请结合实际场景说明：唐诗双璧：李白与杜甫 的核心边界与落地判据是什么？","ev":"行迹路线 libai：李白（12 站） / 人物档案：杜甫、王维、白居易、韩愈","pts":["诗仙李白与诗圣杜甫","盛唐边塞、山水与现实主义","古文运动与中唐诗歌","李白 12 站行迹"],"pre":[17],"next":[],"tx":81.9,"ty":-383.6,"x3":-69.7,"z3":289.7,"y3":228,"paths":["evidence","full"]},{"idx":56,"id":"m_yongle","t":"《永乐大典》与明代文献工程","g":5,"tier":3,"parent":22,"stage":"器物文艺","stageFull":"器物文艺","ch":"L4 · 器物文艺","def":"1408 年解缙、姚广孝等历时五年编成《永乐大典》二万二千八百余卷，为中国古代规模最大的类书；1421 年明成祖迁都北京，南京为留都。","q":"请结合实际场景说明：《永乐大典》与明代文献工程 的核心边界与落地判据是什么？","ev":"站内史事 ming:1408 编成《永乐大典》、1421 迁都北京","pts":["《永乐大典》二万二千八百余卷","类书编纂传统","1421 迁都北京","国家文献工程"],"pre":[22],"next":[],"tx":386,"ty":-386.2,"x3":-259.1,"z3":39,"y3":273,"paths":["evidence","full"]},{"idx":57,"id":"q_jiangyu","t":"清代疆域奠定：台湾·漠北·西藏·新疆","g":5,"tier":3,"parent":23,"stage":"地理空间","stageFull":"地理空间","ch":"L4 · 地理空间","def":"1683 年收台湾设台湾府，1689 年《尼布楚条约》划定中俄东段边界，1691 年多伦会盟喀尔喀内附，1727 年设驻藏大臣，1759 年平大小和卓设伊犁将军，奠定现代中国版图基础。","q":"请结合实际场景说明：清代疆域奠定：台湾·漠北·西藏·新疆 的核心边界与落地判据是什么？","ev":"站内史事 qing:1683/1689/1691/1727/1759","pts":["1683 台湾府","1689《尼布楚条约》","1691 多伦会盟","1727 驻藏大臣"],"pre":[23],"next":[],"tx":409.4,"ty":-409,"x3":-250.3,"z3":77.3,"y3":288,"paths":["evidence","full"]},{"idx":58,"id":"q_siku","t":"《四库全书》与乾嘉学术","g":5,"tier":3,"parent":23,"stage":"器物文艺","stageFull":"器物文艺","ch":"L4 · 器物文艺","def":"1773 年乾隆开四库全书馆编纂《四库全书》，系统整理古典文献；同时借修书屡兴文字狱，文化集成与思想控制并存。","q":"请结合实际场景说明：《四库全书》与乾嘉学术 的核心边界与落地判据是什么？","ev":"站内史事 qing:1773 开四库全书馆，同时借修书兴文字狱","pts":["《四库全书》","古籍整理与目录学","乾嘉考据学","文字狱的双重后果"],"pre":[23],"next":[],"tx":432.8,"ty":-371.7,"x3":-278.3,"z3":30.6,"y3":228,"paths":["evidence","full"]},{"idx":59,"id":"q_yapian","t":"鸦片战争与近代条约体系","g":5,"tier":3,"parent":23,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1839 年虎门销烟，1840 年第一次鸦片战争爆发，1842 年《南京条约》割香港岛、开五口通商；此后《北京条约》《马关条约》《辛丑条约》接踵而至，中国被卷入不平等条约体系。","q":"请结合实际场景说明：鸦片战争与近代条约体系 的核心边界与落地判据是什么？","ev":"站内史事 qing:1839/1840/1842/1860/1895/1901","pts":["虎门销烟","《南京条约》割香港岛、开五口","《马关条约》割台湾澎湖","《辛丑条约》赔款四亿五千万两"],"pre":[23],"next":[],"tx":456.2,"ty":-394.3,"x3":-297,"z3":-24,"y3":243,"paths":["evidence","exchange","full"]},{"idx":60,"id":"q_taiping","t":"太平天国与晚清社会重构","g":5,"tier":3,"parent":23,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1851 年金田起义，1853 年定都天京，1856 年天京事变转衰，1864 年湘军攻陷天京；站内专题 10 站。战乱催生湘淮集团与 1865 年江南制造总局等洋务实践。","q":"请结合实际场景说明：太平天国与晚清社会重构 的核心边界与落地判据是什么？","ev":"专题故事 taiping：太平天国（10 站） / 站内史事 qing:1865 江南制造总局","pts":["金田起义与定都天京","天京事变","湘军与淮军崛起","洋务运动兴起"],"pre":[23],"next":[],"tx":479.6,"ty":-416.9,"x3":-252.5,"z3":-70,"y3":258,"paths":["evidence","full"]},{"idx":61,"id":"z_shangyang","t":"商鞅变法与秦制崛起","g":0,"tier":3,"parent":8,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"秦孝公任商鞅废井田、奖耕战、行县制，前350年迁都咸阳，秦国由西陲诸侯转为兼并六国的制度强国。","q":"请结合实际场景说明：商鞅变法与秦制崛起 的核心边界与落地判据是什么？","ev":"站内史事 zhanguo:-356：商鞅变法强秦、迁都咸阳 / 人物档案：商鞅","pts":["废井田开阡陌","军功爵与耕战","前350迁都咸阳","为秦统一奠定制度基础"],"pre":[8],"next":[],"tx":-573.2,"ty":-410.5,"x3":28.3,"z3":-296.7,"y3":258,"paths":["evidence","full"]},{"idx":62,"id":"z_qintongyi","t":"秦灭六国与统一战争","g":0,"tier":3,"parent":8,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"秦王嬴政十年间次第攻灭韩、赵、魏、楚、燕、齐，终结列国纷争；站内专题以 10 站串联灭韩至齐降。","q":"请结合实际场景说明：秦灭六国与统一战争 的核心边界与落地判据是什么？","ev":"专题故事 qintongyi：秦灭六国（10 站） / 站内史事 zhanguo:-230～-221","pts":["前230灭韩、前228灭赵","前225水灌大梁灭魏","前223灭楚、前222灭燕代","前221齐降，六王毕四海一"],"pre":[8],"next":[],"tx":-549.8,"ty":-376.2,"x3":73.7,"z3":-251.4,"y3":273,"paths":["evidence","full"]},{"idx":63,"id":"s_chibi","t":"赤壁之战与三国鼎立","g":2,"tier":3,"parent":12,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"208 年孙刘联军赤壁破曹，奠定三分格局；220 曹丕受禅建魏，221 刘备称帝续汉，229 孙权称帝，三国鼎立定型。","q":"请结合实际场景说明：赤壁之战与三国鼎立 的核心边界与落地判据是什么？","ev":"站内史事 sanguo:222 夷陵之战、228 诸葛亮北伐、229 孙权称帝 / 站内原文摘录 sanguo:222","pts":["赤壁之战","夷陵之战","魏蜀吴相继称帝","三国鼎立的形成"],"pre":[12],"next":[],"tx":-292.5,"ty":-414.4,"x3":216.9,"z3":-147,"y3":288,"paths":["evidence","full"]},{"idx":64,"id":"s_jiupin","t":"曹魏九品官人法与屯田","g":2,"tier":3,"parent":12,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"东汉末曹操行屯田以恢复生产，220 年曹丕采陈群议行九品官人法选官，门阀士族政治由此获得制度通道。","q":"请结合实际场景说明：曹魏九品官人法与屯田 的核心边界与落地判据是什么？","ev":"站内史事 donghan:196 曹操迎帝都许、始兴屯田 / 站内史事 sanguo:220：九品官人法","pts":["许下屯田","九品官人法","门阀政治伏笔","魏晋选官制度转型"],"pre":[12],"next":[],"tx":-269.1,"ty":-379.3,"x3":257.3,"z3":-110.5,"y3":228,"paths":["evidence","full"]},{"idx":65,"id":"s_zhuge","t":"诸葛亮南征与北伐","g":2,"tier":3,"parent":12,"stage":"人物行迹","stageFull":"人物行迹","ch":"L4 · 人物行迹","def":"225 年诸葛亮南征平定南中，228 年出祁山北伐，234 年病逝五丈原；站内行迹以 11 站串联隆中至五丈原。","q":"请结合实际场景说明：诸葛亮南征与北伐 的核心边界与落地判据是什么？","ev":"行迹路线 zhugeliang：诸葛亮（11 站） / 站内史事 sanguo:225/228/234","pts":["七擒孟获平定南中","六出祁山北伐","隆中对战略","11 站行迹路线"],"pre":[12],"next":[],"tx":-245.7,"ty":-404,"x3":291.1,"z3":-63.8,"y3":243,"paths":["evidence","full"]},{"idx":66,"id":"xj_yongjia","t":"八王之乱与永嘉南渡","g":2,"tier":3,"parent":13,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"291—306 年八王之乱耗尽西晋国力，内迁诸族起兵；311 年永嘉之乱洛阳陷落，衣冠南渡，东晋十六国格局开启。","q":"请结合实际场景说明：八王之乱与永嘉南渡 的核心边界与落地判据是什么？","ev":"站内史事 xijin:291 八王之乱、311 永嘉之乱、316 西晋亡 / 站内史事 xijin:307 司马睿镇建邺","pts":["八王之乱","永嘉之乱洛阳陷落","衣冠南渡","南北朝分裂序幕"],"pre":[13],"next":[],"tx":-222.3,"ty":-428.8,"x3":262,"z3":3.8,"y3":258,"paths":["evidence","full"]},{"idx":67,"id":"dj_feishui","t":"淝水之战与南北对峙","g":2,"tier":3,"parent":14,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"383 年谢安、谢玄以八万北府兵大破前秦苻坚大军，前秦随之瓦解，北方再分裂，南北对峙延续近两百年。","q":"请结合实际场景说明：淝水之战与南北对峙 的核心边界与落地判据是什么？","ev":"站内史事 dongjin:383 淝水之战 / 站内原文摘录 dongjin:383","pts":["北府兵以少胜多","前秦瓦解","南北长期对峙","站内原文摘录"],"pre":[14],"next":[],"tx":-198.9,"ty":-393.4,"x3":247.1,"z3":87.2,"y3":273,"paths":["evidence","full"]},{"idx":68,"id":"dj_lanting","t":"兰亭雅集与王羲之书法","g":2,"tier":3,"parent":14,"stage":"器物文艺","stageFull":"器物文艺","ch":"L4 · 器物文艺","def":"353 年王羲之与谢安等会稽山阴兰亭修禊赋诗，王羲之书《兰亭集序》，成为行书典范与东晋士人审美的象征。","q":"请结合实际场景说明：兰亭雅集与王羲之书法 的核心边界与落地判据是什么？","ev":"站内史事 dongjin:353 兰亭雅集、王羲之作《兰亭集序》 / 站内原文摘录 dongjin:353","pts":["兰亭修禊","《兰亭集序》行书典范","东晋门阀士人风雅","书法成为独立艺术"],"pre":[14],"next":[],"tx":-175.5,"ty":-418,"x3":241.7,"z3":141.4,"y3":288,"paths":["evidence","full"]},{"idx":69,"id":"nb_xiaowen","t":"北魏孝文帝迁洛与汉化改革","g":2,"tier":3,"parent":15,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"485 年冯太后与孝文帝颁均田制、三长制；494 年迁都洛阳推行汉化改革，加速北方民族融合与制度整合，为隋唐统一奠基。","q":"请结合实际场景说明：北魏孝文帝迁洛与汉化改革 的核心边界与落地判据是什么？","ev":"站内史事 nanbei:485 均田制与三长制 / 站内史事 nanbei:494 孝文帝迁洛汉化","pts":["均田制与三长制","迁都洛阳","改汉姓、通婚姻、习汉制","北方民族大融合"],"pre":[15],"next":[],"tx":-128.7,"ty":-406.9,"x3":183.9,"z3":211.2,"y3":243,"paths":["evidence","full"]},{"idx":70,"id":"nb_liuyu","t":"刘裕北伐与南朝开启","g":2,"tier":3,"parent":15,"stage":"人物行迹","stageFull":"人物行迹","ch":"L4 · 人物行迹","def":"410 年刘裕灭南燕，413 年平谯蜀，417 年却月阵破魏并克洛阳、长安灭后秦；420 年代晋建宋，南朝开始。站内行迹 8 站。","q":"请结合实际场景说明：刘裕北伐与南朝开启 的核心边界与落地判据是什么？","ev":"行迹路线 liuyu：刘裕（8 站） / 站内史事 nanbei:420 刘裕代晋建宋","pts":["灭南燕、平谯蜀、灭后秦","却月阵破北魏","420 代晋建宋","8 站行迹路线"],"pre":[15],"next":[],"tx":-105.3,"ty":-431.3,"x3":149.7,"z3":257.7,"y3":258,"paths":["evidence","full"]},{"idx":71,"id":"wd_yanyun","t":"燕云十六州与五代十国地缘","g":4,"tier":3,"parent":18,"stage":"地理空间","stageFull":"地理空间","ch":"L4 · 地理空间","def":"907 年唐亡后后梁、后唐、后晋、后汉、后周相继，十国并立。936 年石敬瑭割燕云十六州予契丹，华北门户洞开；939 年安南脱离中原。","q":"请结合实际场景说明：燕云十六州与五代十国地缘 的核心边界与落地判据是什么？","ev":"站内史事 wudai:907/936/939 燕云十六州、安南脱离 / 站内史事 wudai:951 后周建立、960 陈桥兵变","pts":["五代更迭、十国并立","936 割燕云十六州","契丹改国号辽","中原北方防线失衡"],"pre":[18],"next":[],"tx":105.3,"ty":-407.3,"x3":47.2,"z3":257.7,"y3":243,"paths":["evidence","full"]},{"idx":72,"id":"bs_chanyuan","t":"澶渊之盟与宋辽夏并立","g":4,"tier":3,"parent":19,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1004 年澶渊之盟宋辽约为兄弟之国，沿边设榷场互市；1038 年西夏立国，1044 年庆历和议形成宋、辽、夏长期并立格局。","q":"请结合实际场景说明：澶渊之盟与宋辽夏并立 的核心边界与落地判据是什么？","ev":"站内史事 beisong:1004 澶渊之盟、1038 西夏立国、1044 庆历和议","pts":["澶渊之盟","宋辽榷场互市","西夏立国","庆历和议"],"pre":[19],"next":[],"tx":152.1,"ty":-394.5,"x3":-66.2,"z3":272.1,"y3":273,"paths":["evidence","full"]},{"idx":73,"id":"bs_xining","t":"熙宁变法与《资治通鉴》","g":4,"tier":3,"parent":19,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1069 年宋神宗任王安石推行熙宁变法，围绕理财整军；1084 年司马光编成《资治通鉴》；此后元祐更化与绍圣绍述反复，北宋党争加剧。","q":"请结合实际场景说明：熙宁变法与《资治通鉴》 的核心边界与落地判据是什么？","ev":"站内史事 beisong:1069 熙宁变法、1084《资治通鉴》、1085 元祐更化","pts":["王安石熙宁变法","司马光《资治通鉴》","元祐更化与党争","变法与保守的张力"],"pre":[19],"next":[],"tx":175.5,"ty":-418,"x3":-123.9,"z3":271,"y3":288,"paths":["evidence","full"]},{"idx":74,"id":"ns_yuefei","t":"岳飞北伐与绍兴和议","g":4,"tier":3,"parent":20,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1134—1140 年岳飞北伐收复襄阳六郡，郾城、颍昌大捷进逼朱仙镇；1141 年宋金订立绍兴和议，划淮河—大散关为界，岳飞被冤杀。","q":"请结合实际场景说明：岳飞北伐与绍兴和议 的核心边界与落地判据是什么？","ev":"站内史事 nansong:1134/1140 岳飞北伐、1141 绍兴和议","pts":["收复襄阳六郡","郾城、颍昌大捷","绍兴和议划淮河—大散关","南宋偏安格局"],"pre":[20],"next":[],"tx":222.3,"ty":-404.8,"x3":-171.4,"z3":221.4,"y3":243,"paths":["evidence","full"]},{"idx":75,"id":"ns_yaoshan","t":"崖山海战与南宋覆亡","g":4,"tier":3,"parent":20,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1276 年元军入临安，恭帝出降；1279 年崖山海战张世杰覆师，陆秀夫负帝投海，南宋灭亡，元朝统一全国。","q":"请结合实际场景说明：崖山海战与南宋覆亡 的核心边界与落地判据是什么？","ev":"站内史事 nansong:1276 临安陷落、1279 崖山海战 / 站内史事 yuan:1279 元统一全国","pts":["临安陷落","崖山海战","陆秀夫负帝投海","元朝统一"],"pre":[20],"next":[],"tx":245.7,"ty":-428,"x3":-223.6,"z3":196.9,"y3":258,"paths":["evidence","full"]},{"idx":76,"id":"y_xingsheng","t":"行省制与宣政院：多民族大一统","g":4,"tier":3,"parent":21,"stage":"地理空间","stageFull":"地理空间","ch":"L4 · 地理空间","def":"元设中书省与十行省，1288 年设宣政院统辖吐蕃，西藏纳入中央管辖；首次将西藏、云南、漠北、东北纳入同一中央政权，并置澎湖巡检司。","q":"请结合实际场景说明：行省制与宣政院：多民族大一统 的核心边界与落地判据是什么？","ev":"站内史事 yuan:1282 澎湖巡检司、1288 宣政院、1307 行省格局定型","pts":["中书省与十行省","宣政院统辖吐蕃","澎湖巡检司","多民族统一国家治理"],"pre":[21],"next":[],"tx":292.5,"ty":-414.4,"x3":-258.2,"z3":108.3,"y3":288,"paths":["evidence","full"]},{"idx":77,"id":"roc_xinhai","t":"辛亥革命与共和肇建","g":6,"tier":3,"parent":24,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1911 年武昌起义爆发，各省响应；1912 年中华民国成立，孙中山于南京就职，清帝退位，两千余年帝制终结。","q":"请结合实际场景说明：辛亥革命与共和肇建 的核心边界与落地判据是什么？","ev":"站内史事 qing:1911 武昌起义、roc:1912 中华民国成立","pts":["武昌起义","中华民国成立","清帝退位","共和制度肇始"],"pre":[24],"next":[],"tx":526.4,"ty":-401.8,"x3":-261.2,"z3":-100.8,"y3":288,"paths":["evidence","full"]},{"idx":78,"id":"roc_changzheng","t":"红军长征与战略转移","g":6,"tier":3,"parent":24,"stage":"人物行迹","stageFull":"人物行迹","ch":"L4 · 人物行迹","def":"1934 年中央红军自瑞金出发，1935 年遵义会议，1936 年会师陕甘；站内专题以 10 站呈现二万五千里长征。","q":"请结合实际场景说明：红军长征与战略转移 的核心边界与落地判据是什么？","ev":"专题故事 changzheng：红军长征（10 站） / 站内史事 roc:1934/1935/1936","pts":["瑞金出发","遵义会议","陕甘会师","10 站专题行迹"],"pre":[24],"next":[],"tx":549.8,"ty":-364.2,"x3":-252.8,"z3":-157.8,"y3":228,"paths":["evidence","full"]},{"idx":79,"id":"roc_kangzhan","t":"全面抗战与台湾光复","g":6,"tier":3,"parent":24,"stage":"史事文献","stageFull":"史事文献","ch":"L4 · 史事文献","def":"1937 年七七事变全面抗战爆发，淞沪会战后国民政府西迁重庆；1938 年台儿庄大捷，1940 年百团大战；1945 年抗战胜利，中国收回台湾全岛与澎湖列岛。","q":"请结合实际场景说明：全面抗战与台湾光复 的核心边界与落地判据是什么？","ev":"站内史事 roc:1937/1938/1940/1945","pts":["七七事变","台儿庄大捷","百团大战","1945 台湾光复"],"pre":[24],"next":[],"tx":573.2,"ty":-386.5,"x3":-192,"z3":-178.2,"y3":243,"paths":["evidence","full"]}],"crossLinks":[{"a":0,"b":2,"type":"flow","desc":"中华文明时序世界树 → 秦汉一统 · 制度奠基（contains）"},{"a":0,"b":3,"type":"flow","desc":"中华文明时序世界树 → 魏晋南北朝 · 裂变融合（contains）"},{"a":0,"b":4,"type":"flow","desc":"中华文明时序世界树 → 隋唐气象 · 开放鼎盛（contains）"},{"a":0,"b":5,"type":"flow","desc":"中华文明时序世界树 → 宋元变革 · 多元一体（contains）"},{"a":0,"b":6,"type":"flow","desc":"中华文明时序世界树 → 明清鼎革 · 集权转型（contains）"},{"a":0,"b":7,"type":"flow","desc":"中华文明时序世界树 → 近现代 · 共和复兴（contains）"},{"a":37,"b":49,"type":"flow","desc":"百家争鸣与诸子思想 → 推恩令与独尊儒术（evolved）"},{"a":61,"b":46,"type":"flow","desc":"商鞅变法与秦制崛起 → 大一统郡县制与书同文（extends）"},{"a":38,"b":30,"type":"flow","desc":"都江堰与郑国渠：战国水利工程 → 隋大运河与南北整合（extends）"},{"a":28,"b":32,"type":"flow","desc":"班超经营西域与甘英出使大秦 → 盛唐长安与丝路都会（extends）"},{"a":26,"b":34,"type":"flow","desc":"张骞出使西域与丝路开辟 → 郑和下西洋与明代官方远航（analogy）"},{"a":69,"b":52,"type":"flow","desc":"北魏孝文帝迁洛与汉化改革 → 三省六部与科举制创立（extends）"},{"a":30,"b":42,"type":"flow","desc":"隋大运河与南北整合 → 郭守敬通惠河与海上漕运（evolved）"},{"a":52,"b":59,"type":"flow","desc":"三省六部与科举制创立 → 鸦片战争与近代条约体系（contrast）"},{"a":54,"b":71,"type":"flow","desc":"安史之乱与唐由盛转衰 → 燕云十六州与五代十国地缘（evolved）"},{"a":32,"b":34,"type":"flow","desc":"盛唐长安与丝路都会 → 郑和下西洋与明代官方远航（extends）"},{"a":33,"b":36,"type":"flow","desc":"两税法与赋税转型 → 张居正一条鞭法与隆庆开关（evolved）"},{"a":40,"b":36,"type":"flow","desc":"交子与宋代商业金融 → 张居正一条鞭法与隆庆开关（evolved）"},{"a":72,"b":57,"type":"flow","desc":"澶渊之盟与宋辽夏并立 → 清代疆域奠定：台湾·漠北·西藏·新疆（contrast）"},{"a":73,"b":36,"type":"flow","desc":"熙宁变法与《资治通鉴》 → 张居正一条鞭法与隆庆开关（analogy）"},{"a":76,"b":57,"type":"flow","desc":"行省制与宣政院：多民族大一统 → 清代疆域奠定：台湾·漠北·西藏·新疆（extends）"},{"a":41,"b":43,"type":"flow","desc":"朱熹理学与鹅湖之会 → 五四运动与思想启蒙（contrast）"},{"a":57,"b":45,"type":"flow","desc":"清代疆域奠定：台湾·漠北·西藏·新疆 → 港澳回归与加入 WTO（extends）"},{"a":58,"b":43,"type":"flow","desc":"《四库全书》与乾嘉学术 → 五四运动与思想启蒙（contrast）"}]}</script>
+<script>
+(function(){
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("tree-data").textContent);
+  const GROUPS = DATA.groups;
+  const NODES = DATA.nodes;
+  const CROSS = DATA.crossLinks;
+  const TOTAL = NODES.length;
+
+  const STORAGE_LIT = "iron_triangle_v3_lit_ids";
+  const STORAGE_EV = "iron_triangle_v3_ev_checks";
+  const STORAGE_THEME = "iron_triangle_v3_theme";
+
+  // Safe localStorage wrapper
+  function lsGet(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch(e) { return fallback; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
+  }
+
+  // State
+  let theme = lsGet(STORAGE_THEME, "dark");
+  if (theme !== "light" && theme !== "dark") theme = "dark";
+  let viewMode = "tree"; // 'tree' | '3d' | 'matrix'
+  const activeGroups = new Set(GROUPS.map((_, i) => i));
+  let stageFilter = "all";
+  let litFilter = "all";
+  let pathFilter = null; // null | 'full' | 'gis32' | 'fast'
+  let searchKw = "";
+  let showCross = true;
+  let showLabels = true;
+
+  let litSet = new Set(lsGet(STORAGE_LIT, []));
+  let evChecks = lsGet(STORAGE_EV, {}); // { nodeId: [bool, ...] }
+
+  let selected = -1;
+  let hovered = -1;
+  const historyStack = [];
+  const ripples = []; // { idx, t0, color }
+
+  // Camera state for 2D Tree
+  let camX = 0, camY = 15, camZoom = 0.86;
+  let targetCamX = null, targetCamY = null, targetCamZoom = null;
+
+  // Camera state for 3D Constellation
+  let rotY = 0.45, tilt = -0.22, zoom3d = 1.0, autoSpin = 0.00022;
+
+  // Canvas setup
+  const cv = document.getElementById("cv");
+  const ctx = cv.getContext("2d");
+  let VW = 0, VH = 0, DPR = 1;
+  const P = new Float32Array(TOTAL * 3); // sx, sy, scale/depth
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const r = cv.parentElement.getBoundingClientRect();
+    VW = r.width; VH = r.height;
+    cv.width = VW * DPR; cv.height = VH * DPR;
+  }
+
+  // Helpers
+  function gColor(g) { return theme === "dark" ? GROUPS[g].dark : GROUPS[g].light; }
+  function hexToRgb(hex) {
+    const v = parseInt(hex.slice(1), 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function isLit(idx) { return litSet.has(NODES[idx].id); }
+  function isReady(idx) {
+    if (isLit(idx)) return false;
+    const pre = NODES[idx].pre;
+    return pre.length === 0 || pre.every(p => isLit(p));
+  }
+  function nodeMatchesFilters(n) {
+    if (!activeGroups.has(n.g)) return false;
+    if (stageFilter !== "all" && n.stage !== stageFilter) return false;
+    if (litFilter === "lit" && !isLit(n.idx)) return false;
+    if (litFilter === "ready" && !isReady(n.idx)) return false;
+    if (litFilter === "unlit" && isLit(n.idx)) return false;
+    if (pathFilter && !n.paths.includes(pathFilter)) return false;
+    return true;
+  }
+  function nodeMatchesSearch(n, kw) {
+    if (!kw) return true;
+    const q = kw.toLowerCase();
+    return n.t.toLowerCase().includes(q) ||
+           n.ch.toLowerCase().includes(q) ||
+           n.def.toLowerCase().includes(q) ||
+           n.q.toLowerCase().includes(q) ||
+           n.ev.some(e => e.toLowerCase().includes(q));
+  }
+
+  function getLineage(idx) {
+    const preSet = new Set([idx]);
+    const q = [idx];
+    while (q.length) {
+      const u = q.shift();
+      for (const p of NODES[u].pre) {
+        if (!preSet.has(p)) { preSet.add(p); q.push(p); }
+      }
+    }
+    const nextSet = new Set();
+    for (const nx of NODES[idx].next) nextSet.add(nx);
+    return { preSet, nextSet };
+  }
+
+  // Toast
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("on"), 2400);
+  }
+
+  // Theme
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("themeBtn").textContent = theme === "dark" ? "☀️ 明亮" : "🌙 暗黑";
+    lsSet(STORAGE_THEME, theme);
+    renderDomainList();
+    if (selected >= 0) renderInspector(selected);
+    if (viewMode === "matrix") renderMatrix();
+  }
+
+  // Progress & Rank
+  function getRank(pct) {
+    if (pct >= 95) return "文明阐释者";
+    if (pct >= 70) return "史料互证者";
+    if (pct >= 42) return "时空研读者";
+    if (pct >= 18) return "文明寻脉者";
+    return "文明寻脉者";
+  }
+
+  function updateProgressUI() {
+    const cnt = litSet.size;
+    const pct = Math.round((cnt / TOTAL) * 100);
+    document.getElementById("progNum").textContent = `${cnt} / ${TOTAL} 已点亮`;
+    document.getElementById("progRank").textContent = getRank(pct);
+    const circ = 69.1;
+    document.getElementById("ringArc").style.strokeDashoffset = (circ * (1 - cnt / TOTAL)).toFixed(1);
+    renderDomainList();
+    renderNextRecommendations();
+    if (viewMode === "matrix") renderMatrix();
+  }
+
+  function toggleLightNode(idx, forceState) {
+    const n = NODES[idx];
+    const willLight = (typeof forceState === "boolean") ? forceState : !litSet.has(n.id);
+    if (willLight) {
+      litSet.add(n.id);
+      ripples.push({ idx, t0: performance.now(), color: gColor(n.g) });
+      // Auto-check all evidence items
+      evChecks[n.id] = n.ev.map(() => true);
+      showToast(`✨ 已研读「${n.t}」`);
+    } else {
+      litSet.delete(n.id);
+      evChecks[n.id] = n.ev.map(() => false);
+      showToast(`已取消研读「${n.t}」`);
+    }
+    lsSet(STORAGE_LIT, [...litSet]);
+    lsSet(STORAGE_EV, evChecks);
+    updateProgressUI();
+    if (selected === idx) renderInspector(idx);
+  }
+
+  function lightPrereqChain(idx) {
+    const { preSet } = getLineage(idx);
+    let added = 0;
+    preSet.forEach(i => {
+      if (!litSet.has(NODES[i].id)) {
+        litSet.add(NODES[i].id);
+        evChecks[NODES[i].id] = NODES[i].ev.map(() => true);
+        ripples.push({ idx: i, t0: performance.now() + added * 60, color: gColor(NODES[i].g) });
+        added++;
+      }
+    });
+    lsSet(STORAGE_LIT, [...litSet]);
+    lsSet(STORAGE_EV, evChecks);
+    updateProgressUI();
+    renderInspector(idx);
+    showToast(`🌟 已一键点亮前置链（新增 ${added} 颗节点）`);
+  }
+
+  // Projection
+  function projectNodes() {
+    const sbOpen = !document.getElementById("sidebar").classList.contains("collapsed");
+    const insOpen = document.getElementById("inspector").classList.contains("on");
+    const leftPad = (sbOpen && VW > 900) ? 140 : 0;
+    const rightPad = (insOpen && VW > 900) ? -170 : 0;
+    const cx = VW * 0.5 + (leftPad + rightPad) * 0.5;
+    const cy = VH * 0.52;
+
+    if (viewMode === "tree") {
+      const baseScale = Math.min((VW - 120) / 1480, (VH - 100) / 960);
+      const sc = baseScale * camZoom;
+      for (let i = 0; i < TOTAL; i++) {
+        const n = NODES[i];
+        P[i * 3] = cx + (n.tx + camX) * sc;
+        P[i * 3 + 1] = cy + (n.ty + camY) * sc;
+        P[i * 3 + 2] = sc;
+      }
+    } else {
+      const cyr = Math.cos(rotY), syr = Math.sin(rotY);
+      const ctr = Math.cos(tilt), str = Math.sin(tilt);
+      const sc = Math.min(VW / 1150, VH / 980) * zoom3d;
+      const FOV = 1200;
+      for (let i = 0; i < TOTAL; i++) {
+        const n = NODES[i];
+        const x1 = n.x3 * cyr + n.z3 * syr;
+        const z1 = -n.x3 * syr + n.z3 * cyr;
+        const y1 = n.y3;
+        const y2 = y1 * ctr - z1 * str;
+        const z2 = y1 * str + z1 * ctr;
+        const pf = FOV / (FOV + z2 * sc * 1.45);
+        P[i * 3] = cx + x1 * sc * pf;
+        P[i * 3 + 1] = cy - y2 * sc * pf;
+        P[i * 3 + 2] = pf;
+      }
+    }
+  }
+
+  function nodeRadius(i) {
+    const t = NODES[i].tier;
+    const base = t === 0 ? 18 : t === 1 ? 13.5 : t === 2 ? 9.5 : 6.8;
+    const sc = viewMode === "tree" ? Math.max(0.75, Math.min(1.5, camZoom)) : Math.max(0.65, P[i * 3 + 2] * zoom3d);
+    return base * sc;
+  }
+
+  // Canvas Drawing
+  function drawScene(now) {
+    if (viewMode === "matrix") return;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, VW, VH);
+
+    // Subtle botanical/architectural grid in tree mode
+    if (viewMode === "tree") {
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--canvas-grid");
+      ctx.lineWidth = 1;
+      const step = 48 * Math.max(0.6, Math.min(1.4, camZoom));
+      const ox = (VW * 0.5) % step, oy = (VH * 0.5) % step;
+      ctx.beginPath();
+      for (let x = ox; x < VW; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, VH); }
+      for (let y = oy; y < VH; y += step) { ctx.moveTo(0, y); ctx.lineTo(VW, y); }
+      ctx.stroke();
+    }
+
+    projectNodes();
+    const lin = selected >= 0 ? getLineage(selected) : null;
+    const pulse = (now * 0.0012) % 1;
+
+    // 1. Draw Prerequisite Branches (Organic Bezier in Tree mode, straight in 3D)
+    for (let i = 0; i < TOTAL; i++) {
+      const n = NODES[i];
+      const matchI = nodeMatchesFilters(n);
+      for (const p of n.pre) {
+        const np = NODES[p];
+        const matchP = nodeMatchesFilters(np);
+        if (!matchI && !matchP) continue;
+
+        const bothLit = isLit(i) && isLit(p);
+        const onLin = lin && lin.preSet.has(i) && lin.preSet.has(p);
+        const isDirectNext = lin && p === selected && lin.nextSet.has(i);
+        const activeEdge = onLin || isDirectNext;
+
+        let alpha = 0.22;
+        let lw = (n.tier <= 2) ? 2.1 : 1.3;
+        if (lin) {
+          alpha = activeEdge ? 0.92 : 0.06;
+          if (activeEdge) lw += 1.0;
+        } else if (bothLit) {
+          alpha = 0.85;
+          lw += 0.9;
+        } else if (!matchI || !matchP) {
+          alpha = 0.08;
+        }
+
+        const [r, g, b] = hexToRgb(bothLit ? (theme === "dark" ? "#fbbf24" : "#d97706") : gColor(n.g));
+        ctx.strokeStyle = `rgba(${r},${g},${b},${alpha})`;
+        ctx.lineWidth = lw;
+
+        const x0 = P[p * 3], y0 = P[p * 3 + 1];
+        const x1 = P[i * 3], y1 = P[i * 3 + 1];
+
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        if (viewMode === "tree") {
+          const midY = (y0 + y1) * 0.5;
+          ctx.bezierCurveTo(x0, midY, x1, midY, x1, y1);
+        } else {
+          ctx.lineTo(x1, y1);
+        }
+        ctx.stroke();
+
+        // Flowing energy spark on lit or selected-lineage edges
+        if ((bothLit || activeEdge) && alpha > 0.5) {
+          const t = (pulse + (i * 0.13) % 1) % 1;
+          let sx, sy;
+          if (viewMode === "tree") {
+            const mt = 1 - t;
+            const midY = (y0 + y1) * 0.5;
+            sx = mt*mt*mt*x0 + 3*mt*mt*t*x0 + 3*mt*t*t*x1 + t*t*t*x1;
+            sy = mt*mt*mt*y0 + 3*mt*mt*t*midY + 3*mt*t*t*midY + t*t*t*y1;
+          } else {
+            sx = x0 + (x1 - x0) * t;
+            sy = y0 + (y1 - y0) * t;
+          }
+          ctx.fillStyle = bothLit ? (theme === "dark" ? "#fde68a" : "#f59e0b") : gColor(n.g);
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 2. Draw Cross-Course Closed-Loop Arcs
+    if (showCross) {
+      const cCol = {
+        flow: theme === "dark" ? "#38bdf8" : "#0284c7",
+        evolve: theme === "dark" ? "#fbbf24" : "#d97706",
+        constrain: theme === "dark" ? "#f87171" : "#dc2626",
+        mirror: theme === "dark" ? "#c084fc" : "#7c3aed",
+      };
+      for (const cl of CROSS) {
+        if (!nodeMatchesFilters(NODES[cl.a]) || !nodeMatchesFilters(NODES[cl.b])) continue;
+        const focusCross = selected >= 0 && (cl.a === selected || cl.b === selected);
+        if (selected >= 0 && !focusCross) continue;
+
+        const x0 = P[cl.a * 3], y0 = P[cl.a * 3 + 1];
+        const x1 = P[cl.b * 3], y1 = P[cl.b * 3 + 1];
+        const [r, g, b] = hexToRgb(cCol[cl.type]);
+        ctx.strokeStyle = `rgba(${r},${g},${b},${focusCross ? 0.85 : 0.24})`;
+        ctx.lineWidth = focusCross ? 2.0 : 1.1;
+        ctx.setLineDash([5, 5]);
+        ctx.lineDashOffset = -(now * 0.015);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        const mx = (x0 + x1) * 0.5;
+        const my = (y0 + y1) * 0.5 - (viewMode === "tree" ? 36 : 18);
+        ctx.quadraticCurveTo(mx, my, x1, y1);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // 3. Draw Light-Up Ripples
+    for (let k = ripples.length - 1; k >= 0; k--) {
+      const rp = ripples[k];
+      const age = (now - rp.t0) / 900;
+      if (age < 0) continue;
+      if (age >= 1) { ripples.splice(k, 1); continue; }
+      const sx = P[rp.idx * 3], sy = P[rp.idx * 3 + 1];
+      const rad = nodeRadius(rp.idx) + age * 46;
+      const [r, g, b] = hexToRgb(rp.color);
+      ctx.strokeStyle = `rgba(${r},${g},${b},${(1 - age) * 0.85})`;
+      ctx.lineWidth = 2.5 * (1 - age);
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 4. Draw Nodes (sorted back-to-front in 3D)
+    const order = NODES.map((_, i) => i);
+    if (viewMode === "3d") order.sort((a, b) => P[a * 3 + 2] - P[b * 3 + 2]);
+
+    for (const i of order) {
+      const n = NODES[i];
+      const matched = nodeMatchesFilters(n);
+      const sx = P[i * 3], sy = P[i * 3 + 1];
+      const lit = isLit(i);
+      const ready = isReady(i);
+      const isFocus = (i === selected || i === hovered);
+      const inLin = !lin || lin.preSet.has(i) || lin.nextSet.has(i);
+
+      let alpha = matched ? (inLin ? 1.0 : 0.16) : 0.08;
+      if (isFocus) alpha = 1.0;
+
+      const rad = nodeRadius(i) * (isFocus ? 1.24 : 1.0);
+      const col = gColor(n.g);
+      const [r, g, b] = hexToRgb(col);
+
+      // Luminous halo for lit or focused nodes
+      if ((lit || isFocus) && alpha > 0.3) {
+        const grd = ctx.createRadialGradient(sx, sy, rad * 0.3, sx, sy, rad * 2.5);
+        const hCol = lit ? (theme === "dark" ? "251,191,36" : "245,158,11") : `${r},${g},${b}`;
+        grd.addColorStop(0, `rgba(${hCol},${lit ? 0.55 : 0.38})`);
+        grd.addColorStop(1, `rgba(${hCol},0)`);
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Ready-to-light pulsing dashed ring
+      if (ready && matched && inLin && !isFocus) {
+        const pr = rad + 4 + Math.sin(now * 0.005 + i) * 1.8;
+        ctx.strokeStyle = theme === "dark" ? "rgba(251,191,36,0.55)" : "rgba(217,119,6,0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.arc(sx, sy, pr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Node body
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+      if (lit) {
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.strokeStyle = theme === "dark" ? "#fef3c7" : "#ffffff";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        // Inner starlight core
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = theme === "dark"
+          ? `rgba(${r},${g},${b},${alpha * 0.32})`
+          : `rgba(${r},${g},${b},${alpha * 0.18})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${r},${g},${b},${alpha * 0.9})`;
+        ctx.lineWidth = n.tier <= 1 ? 2.2 : 1.6;
+        ctx.stroke();
+      }
+
+      if (isFocus) {
+        ctx.strokeStyle = theme === "dark" ? "#ffffff" : "#0f172a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad + 3.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // 5. Smart Crisp Labels
+    if (showLabels) {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const labelOrder = [...order].sort((a, b) => {
+        const fa = (a === selected || a === hovered) ? -10 : NODES[a].tier;
+        const fb = (b === selected || b === hovered) ? -10 : NODES[b].tier;
+        return fa - fb;
+      });
+      const placed = [];
+      const overlaps = (x, y, w, h) => placed.some(r =>
+        !(x + w + 5 < r.x || x > r.x + r.w + 5 || y + h + 3 < r.y || y > r.y + r.h + 3)
+      );
+      for (const i of labelOrder) {
+        const n = NODES[i];
+        if (!nodeMatchesFilters(n)) continue;
+        const isFocus = (i === selected || i === hovered);
+        const inLin = lin && (lin.preSet.has(i) || lin.nextSet.has(i));
+        const showLeaf = viewMode === "tree" ? (camZoom >= 1.15 || isFocus || inLin) : (zoom3d >= 1.25 || isFocus || inLin);
+        if (n.tier === 3 && !showLeaf) continue;
+        if (lin && !inLin && !isFocus && n.tier > 1) continue;
+
+        let shortLabel = n.t;
+        if (!isFocus) {
+          const maxLen = n.tier === 0 ? 16 : n.tier === 1 ? 13 : (camZoom >= 1.2 ? 12 : 7);
+          if (shortLabel.length > maxLen) {
+            shortLabel = shortLabel.slice(0, maxLen) + "…";
+          }
+        }
+        const fs = n.tier === 0 ? 13 : n.tier === 1 ? 11.5 : n.tier === 2 ? 10 : 9.5;
+        ctx.font = `${n.tier <= 1 || isFocus ? "700" : "500"} ${fs}px "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif`;
+        const tw = ctx.measureText(shortLabel).width;
+        const padX = 6, padY = 2.5, bh = fs + padY * 2;
+        const sx = P[i * 3];
+        let sy = P[i * 3 + 1] + nodeRadius(i) + 5;
+        let rx = sx - tw / 2 - padX, ry = sy - 1, rw = tw + padX * 2;
+
+        if (!isFocus && overlaps(rx, ry, rw, bh)) {
+          const altSy = P[i * 3 + 1] - nodeRadius(i) - bh - 4;
+          const altRy = altSy - 1;
+          if (!overlaps(rx, altRy, rw, bh)) {
+            sy = altSy;
+            ry = altRy;
+          } else if (n.tier >= 2) {
+            continue;
+          }
+        }
+        placed.push({ x: rx, y: ry, w: rw, h: bh });
+
+        ctx.fillStyle = theme === "dark"
+          ? (isFocus ? "rgba(15,23,42,0.96)" : "rgba(9,13,24,0.84)")
+          : (isFocus ? "rgba(255,255,255,0.98)" : "rgba(255,255,255,0.88)");
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, rw, bh, 5);
+        ctx.fill();
+        if (isFocus || isLit(i)) {
+          ctx.strokeStyle = isLit(i) ? (theme === "dark" ? "rgba(251,191,36,0.65)" : "rgba(217,119,6,0.65)") : gColor(n.g);
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.fillStyle = theme === "dark" ? "#f1f5f9" : "#0f172a";
+        ctx.fillText(shortLabel, sx, sy + 1.5);
+      }
+    }
+  }
+
+  // Pick node at pointer
+  function pickNode(mx, my) {
+    let best = -1, bd = 26 * 26;
+    for (let i = TOTAL - 1; i >= 0; i--) {
+      if (!nodeMatchesFilters(NODES[i])) continue;
+      const dx = P[i * 3] - mx, dy = P[i * 3 + 1] - my;
+      const d = dx * dx + dy * dy;
+      const hit = Math.max(14, nodeRadius(i) + 7);
+      if (d <= hit * hit && d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+
+  // Pointer & Wheel interaction
+  let dragging = false, moved = false, lx = 0, ly = 0;
+  cv.addEventListener("pointerdown", e => {
+    try { cv.setPointerCapture(e.pointerId); } catch(err) {}
+    dragging = true; moved = false; lx = e.clientX; ly = e.clientY;
+    targetCamX = targetCamY = targetCamZoom = null;
+  });
+  cv.addEventListener("pointermove", e => {
+    const r = cv.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (dragging) {
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      if (viewMode === "tree") {
+        const baseScale = Math.min((VW - 120) / 1480, (VH - 100) / 960);
+        camX += dx / (baseScale * camZoom);
+        camY += dy / (baseScale * camZoom);
+      } else {
+        rotY += dx * 0.006;
+        tilt = Math.max(-1.0, Math.min(0.8, tilt - dy * 0.004));
+      }
+      lx = e.clientX; ly = e.clientY;
+      hideTip();
+    } else {
+      const idx = pickNode(mx, my);
+      hovered = idx;
+      cv.style.cursor = idx >= 0 ? "pointer" : "grab";
+      if (idx >= 0) showTip(idx, e.clientX, e.clientY);
+      else hideTip();
+    }
+  });
+  cv.addEventListener("pointerup", e => {
+    dragging = false;
+    if (!moved) {
+      const r = cv.getBoundingClientRect();
+      const idx = pickNode(e.clientX - r.left, e.clientY - r.top);
+      if (idx >= 0) selectNode(idx, true);
+      else closeInspector();
+    }
+  });
+  cv.addEventListener("pointerleave", () => { hovered = -1; hideTip(); });
+  cv.addEventListener("wheel", e => {
+    e.preventDefault();
+    const factor = Math.exp(-e.deltaY * 0.0014);
+    if (viewMode === "tree") camZoom = Math.max(0.45, Math.min(2.6, camZoom * factor));
+    else zoom3d = Math.max(0.55, Math.min(2.5, zoom3d * factor));
+  }, { passive: false });
+
+  // Tooltip
+  const tipEl = document.getElementById("tip");
+  function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+  function showTip(idx, cx, cy) {
+    const n = NODES[idx];
+    const st = isLit(idx) ? "✨ 已点亮" : (isReady(idx) ? "🔓 可点亮" : "○ 未点亮");
+    tipEl.innerHTML =
+      `<div class="tt-g"><span style="width:8px;height:8px;border-radius:50%;background:${gColor(n.g)};display:inline-block;"></span>${esc(GROUPS[n.g].short)} · ${st}</div>` +
+      `<div class="tt-t">${esc(n.t)}</div>` +
+      `<div class="tt-d">${esc(n.ch)} · 点击展开详情与点亮判据</div>`;
+    tipEl.classList.add("on");
+    const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    tipEl.style.left = (cx + 16 + w > window.innerWidth ? cx - w - 16 : cx + 16) + "px";
+    tipEl.style.top = (cy + 16 + h > window.innerHeight ? cy - h - 16 : cy + 16) + "px";
+  }
+  function hideTip() { tipEl.classList.remove("on"); }
+
+  // Select & Inspector
+  function selectNode(idx, pushHist) {
+    if (pushHist && selected >= 0 && selected !== idx) historyStack.push(selected);
+    selected = idx;
+    hideTip();
+    renderInspector(idx);
+    document.getElementById("inspector").classList.add("on");
+    document.getElementById("insBackBtn").style.display = historyStack.length ? "inline-flex" : "none";
+    if (viewMode === "tree") {
+      targetCamX = -NODES[idx].tx * 0.55;
+      targetCamY = -NODES[idx].ty * 0.55;
+      targetCamZoom = Math.max(camZoom, 1.12);
+    }
+  }
+
+  function closeInspector() {
+    selected = -1;
+    historyStack.length = 0;
+    document.getElementById("inspector").classList.remove("on");
+  }
+
+  function renderInspector(idx) {
+    const n = NODES[idx];
+    const lit = isLit(idx);
+    document.getElementById("insDot").style.background = gColor(n.g);
+    document.getElementById("insCrumb").textContent = `${GROUPS[n.g].short} · ${n.ch}`;
+    document.getElementById("insTitle").textContent = n.t;
+
+    const tags = document.getElementById("insTags");
+    tags.innerHTML =
+      `<span class="tag ${lit ? "lit" : ""}">${lit ? "✨ 已点亮" : (isReady(idx) ? "🔓 可点亮" : "○ 待前置解锁")}</span>` +
+      `<span class="tag">阶段：${esc(n.stage)}</span>` +
+      `<span class="tag">核查词：${esc(GROUPS[n.g].verify)}</span>`;
+
+    const lBtn = document.getElementById("lightupBtn");
+    lBtn.className = "lightup-btn" + (lit ? " is-lit" : "");
+    lBtn.textContent = lit ? "✓ 已点亮（点击可取消）" : "✨ 点亮此文明节点";
+
+    const unlitPre = n.pre.filter(p => !isLit(p));
+    const pw = document.getElementById("prereqWarn");
+    if (!lit && unlitPre.length > 0) {
+      pw.style.display = "flex";
+      pw.innerHTML = `<span>还有 ${unlitPre.length} 个前置节点未点亮</span><button class="mini-link" id="btnLightChain">一键点亮前置链</button>`;
+      document.getElementById("btnLightChain").addEventListener("click", () => lightPrereqChain(idx));
+    } else {
+      pw.style.display = "none";
+    }
+
+    document.getElementById("insDef").textContent = n.def;
+    document.getElementById("insQ").textContent = n.q;
+
+    // Evidence checkboxes
+    const evWrap = document.getElementById("insEv");
+    evWrap.innerHTML = "";
+    const curEv = evChecks[n.id] || n.ev.map(() => lit);
+    n.ev.forEach((txt, ei) => {
+      const lbl = document.createElement("label");
+      lbl.className = "ev-check";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!curEv[ei];
+      cb.addEventListener("change", () => {
+        const arr = evChecks[n.id] ? evChecks[n.id].slice() : n.ev.map(() => false);
+        arr[ei] = cb.checked;
+        evChecks[n.id] = arr;
+        lsSet(STORAGE_EV, evChecks);
+        if (arr.every(Boolean) && !isLit(idx)) toggleLightNode(idx, true);
+      });
+      const sp = document.createElement("span");
+      sp.textContent = txt;
+      lbl.appendChild(cb); lbl.appendChild(sp);
+      evWrap.appendChild(lbl);
+    });
+
+    // Direct Pre & Next
+    renderRelButtons(document.getElementById("insPre"), n.pre, "无前置，可直接作为起点");
+    renderRelButtons(document.getElementById("insNext"), n.next, "已达本支路顶层出口");
+
+    // Cross-course links
+    const myCross = CROSS.filter(c => c.a === idx || c.b === idx);
+    const cSec = document.getElementById("insCrossSec");
+    const cBox = document.getElementById("insCross");
+    cBox.innerHTML = "";
+    if (myCross.length) {
+      cSec.style.display = "block";
+      const tMap = { flow: "资产输送", evolve: "能力升维", constrain: "纪律约束", mirror: "同构互证" };
+      myCross.forEach(c => {
+        const other = c.a === idx ? c.b : c.a;
+        const dir = c.a === idx ? "→" : "←";
+        const m = NODES[other];
+        const b = document.createElement("button");
+        b.className = "rel-btn";
+        b.innerHTML = `<span class="rd" style="background:${gColor(m.g)}"></span><span class="rt">${dir} ${esc(m.t)}</span><span class="rb">${tMap[c.type]}</span>`;
+        b.addEventListener("click", () => selectNode(other, true));
+        cBox.appendChild(b);
+        const d = document.createElement("div");
+        d.className = "cross-desc";
+        d.textContent = c.desc;
+        cBox.appendChild(d);
+      });
+    } else {
+      cSec.style.display = "none";
+    }
+  }
+
+  function renderRelButtons(container, idxs, emptyTxt) {
+    container.innerHTML = "";
+    if (!idxs.length) {
+      container.innerHTML = `<div style="font-size:11.5px;color:var(--text-muted);padding:2px 0;">${emptyTxt}</div>`;
+      return;
+    }
+    idxs.forEach(j => {
+      const m = NODES[j];
+      const b = document.createElement("button");
+      b.className = "rel-btn";
+      b.innerHTML = `<span class="rd" style="background:${gColor(m.g)}"></span><span class="rt">${esc(m.t)}</span><span class="rb">${isLit(j) ? "✨ 已点亮" : m.stage}</span>`;
+      b.addEventListener("click", () => selectNode(j, true));
+      container.appendChild(b);
+    });
+  }
+
+  // Sidebar renders
+  function renderDomainList() {
+    const box = document.getElementById("domainList");
+    box.innerHTML = "";
+    GROUPS.forEach(g => {
+      const grpNodes = NODES.filter(n => n.g === g.id);
+      const litCnt = grpNodes.filter(n => isLit(n.idx)).length;
+      const item = document.createElement("div");
+      item.className = "domain-item" + (activeGroups.has(g.id) ? "" : " off");
+      item.innerHTML =
+        `<span class="dot" style="background:${gColor(g.id)}"></span>` +
+        `<div class="d-info"><div class="d-name">${esc(g.short)}</div><div class="d-sub">核查词：${esc(g.verify)}</div></div>` +
+        `<span class="d-prog">${litCnt}/${grpNodes.length}</span>`;
+      item.addEventListener("click", () => {
+        if (activeGroups.has(g.id)) {
+          if (activeGroups.size > 1) activeGroups.delete(g.id);
+        } else activeGroups.add(g.id);
+        renderDomainList();
+        if (viewMode === "matrix") renderMatrix();
+      });
+      box.appendChild(item);
+    });
+  }
+
+  function renderNextRecommendations() {
+    const box = document.getElementById("nextRecList");
+    box.innerHTML = "";
+    const recs = NODES.filter(n => isReady(n.idx)).slice(0, 4);
+    if (!recs.length) {
+      box.innerHTML = `<div style="font-size:11.5px;color:var(--success);padding:4px 2px;">🎉 恭喜！所有知识节点均已点亮！</div>`;
+      return;
+    }
+    recs.forEach(n => {
+      const b = document.createElement("button");
+      b.className = "res-item";
+      b.innerHTML =
+        `<span class="r-dot" style="background:${gColor(n.g)}"></span>` +
+        `<div class="r-main"><div class="r-t">${esc(n.t)}</div><div class="r-c">${esc(n.ch)}</div></div>` +
+        `<span class="r-star">🔓</span>`;
+      b.addEventListener("click", () => selectNode(n.idx, true));
+      box.appendChild(b);
+    });
+  }
+
+  function renderSearchResults() {
+    const wrap = document.getElementById("searchResultsWrap");
+    const list = document.getElementById("resList");
+    const clr = document.getElementById("searchClear");
+    clr.classList.toggle("on", searchKw.length > 0);
+    if (!searchKw) { wrap.style.display = "none"; return; }
+    const hits = NODES.filter(n => nodeMatchesSearch(n, searchKw));
+    document.getElementById("resCount").textContent = hits.length + " 项";
+    list.innerHTML = "";
+    if (!hits.length) {
+      list.innerHTML = `<div style="font-size:11.5px;color:var(--text-muted);padding:6px;">未找到匹配的知识点</div>`;
+    } else {
+      hits.slice(0, 14).forEach(n => {
+        const b = document.createElement("button");
+        b.className = "res-item";
+        b.innerHTML =
+          `<span class="r-dot" style="background:${gColor(n.g)}"></span>` +
+          `<div class="r-main"><div class="r-t">${esc(n.t)}</div><div class="r-c">${esc(n.ch)}</div></div>` +
+          `<span class="r-star">${isLit(n.idx) ? "✨" : "○"}</span>`;
+        b.addEventListener("click", () => {
+          if (viewMode === "matrix") switchView("tree");
+          selectNode(n.idx, true);
+        });
+        list.appendChild(b);
+      });
+    }
+    wrap.style.display = "block";
+    if (viewMode === "matrix") renderMatrix();
+  }
+
+  // Matrix Card View
+  function renderMatrix() {
+    const grid = document.getElementById("mxGrid");
+    const filtered = NODES.filter(n => nodeMatchesFilters(n) && nodeMatchesSearch(n, searchKw));
+    document.getElementById("mxMeta").textContent = `当前筛选匹配 ${filtered.length} / ${TOTAL} 个知识节点 · 点击卡片可展开详情并点亮`;
+    grid.innerHTML = "";
+    filtered.forEach(n => {
+      const lit = isLit(n.idx);
+      const card = document.createElement("div");
+      card.className = "mx-card" + (lit ? " lit" : "");
+      card.innerHTML =
+        `<div class="mc-top">` +
+          `<span class="mc-g" style="color:${gColor(n.g)}"><span style="width:8px;height:8px;border-radius:50%;background:${gColor(n.g)};display:inline-block;"></span>${esc(GROUPS[n.g].short)}</span>` +
+          `<span style="font-size:11px;font-weight:700;color:${lit ? "var(--gold)" : "var(--text-muted)"}">${lit ? "✨ 已点亮" : (isReady(n.idx) ? "🔓 可点亮" : "○ 未点亮")}</span>` +
+        `</div>` +
+        `<h3 class="mc-t">${esc(n.t)}</h3>` +
+        `<p class="mc-d">${esc(n.def)}</p>` +
+        `<div class="mc-ft"><span>${esc(n.ch)}</span><span>阶段：${esc(n.stage)}</span></div>`;
+      card.addEventListener("click", () => selectNode(n.idx, true));
+      grid.appendChild(card);
+    });
+  }
+
+  // View Switching
+  function switchView(mode) {
+    viewMode = mode;
+    document.getElementById("vTree").classList.toggle("on", mode === "tree");
+    document.getElementById("v3D").classList.toggle("on", mode === "3d");
+    document.getElementById("vMatrix").classList.toggle("on", mode === "matrix");
+    document.getElementById("matrixView").classList.toggle("on", mode === "matrix");
+    document.getElementById("canvasTools").style.display = mode === "matrix" ? "none" : "flex";
+    if (mode === "matrix") renderMatrix();
+  }
+
+  // Progress Modal
+  function openProgressModal() {
+    const cnt = litSet.size, pct = Math.round((cnt / TOTAL) * 100);
+    document.getElementById("modalSummary").textContent =
+      `你已点亮 ${cnt} / ${TOTAL} 颗知识节点（${pct}%），当前成长称号：「${getRank(pct)}」。点亮进度会自动保存在本地浏览器，也可随时导出 JSON 档案用于跨设备恢复或课程归档。`;
+    const bars = document.getElementById("modalBars");
+    bars.innerHTML = "";
+    GROUPS.forEach(g => {
+      const arr = NODES.filter(n => n.g === g.id);
+      const l = arr.filter(n => isLit(n.idx)).length;
+      const gp = Math.round((l / arr.length) * 100);
+      const row = document.createElement("div");
+      row.className = "m-bar-row";
+      row.innerHTML =
+        `<div class="m-bar-lbl"><span>${esc(g.name)}</span><span><b>${l}</b> / ${arr.length} (${gp}%)</span></div>` +
+        `<div class="m-bar-track"><div class="m-bar-fill" style="width:${gp}%;background:${gColor(g.id)};"></div></div>`;
+      bars.appendChild(row);
+    });
+    document.getElementById("progModal").classList.add("on");
+  }
+
+  // Wire UI Events
+  document.getElementById("vTree").addEventListener("click", () => switchView("tree"));
+  document.getElementById("v3D").addEventListener("click", () => switchView("3d"));
+  document.getElementById("vMatrix").addEventListener("click", () => switchView("matrix"));
+  document.getElementById("mxBackTreeBtn").addEventListener("click", () => switchView("tree"));
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    applyTheme();
+  });
+
+  document.getElementById("sbCloseBtn").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.add("collapsed");
+    document.getElementById("sbOpenBtn").classList.add("show");
+    document.getElementById("matrixView").classList.add("wide");
+  });
+  document.getElementById("sbOpenBtn").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.remove("collapsed");
+    document.getElementById("sbOpenBtn").classList.remove("show");
+    document.getElementById("matrixView").classList.remove("wide");
+  });
+
+  document.getElementById("searchInput").addEventListener("input", e => {
+    searchKw = e.target.value.trim();
+    renderSearchResults();
+  });
+  document.getElementById("searchClear").addEventListener("click", () => {
+    searchKw = "";
+    document.getElementById("searchInput").value = "";
+    renderSearchResults();
+  });
+
+  document.querySelectorAll("#stagePills .fpill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#stagePills .fpill").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      stageFilter = btn.dataset.stage;
+      if (viewMode === "matrix") renderMatrix();
+    });
+  });
+
+  document.querySelectorAll("#litPills .fpill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#litPills .fpill").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      litFilter = btn.dataset.lit;
+      if (viewMode === "matrix") renderMatrix();
+    });
+  });
+
+  document.querySelectorAll(".path-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const p = btn.dataset.path;
+      if (pathFilter === p) {
+        pathFilter = null;
+        btn.classList.remove("on");
+      } else {
+        document.querySelectorAll(".path-btn").forEach(b => b.classList.remove("on"));
+        pathFilter = p;
+        btn.classList.add("on");
+      }
+      if (viewMode === "matrix") renderMatrix();
+    });
+  });
+
+  document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+    activeGroups.clear(); GROUPS.forEach((_, i) => activeGroups.add(i));
+    stageFilter = "all"; litFilter = "all"; pathFilter = null; searchKw = "";
+    document.getElementById("searchInput").value = "";
+    document.querySelectorAll("#stagePills .fpill, #litPills .fpill").forEach(b => b.classList.remove("on"));
+    document.querySelector('#stagePills .fpill[data-stage="all"]').classList.add("on");
+    document.querySelector('#litPills .fpill[data-lit="all"]').classList.add("on");
+    document.querySelectorAll(".path-btn").forEach(b => b.classList.remove("on"));
+    renderDomainList(); renderSearchResults();
+    if (viewMode === "matrix") renderMatrix();
+    showToast("已重置全部筛选条件");
+  });
+
+  document.getElementById("insCloseBtn").addEventListener("click", closeInspector);
+  document.getElementById("insBackBtn").addEventListener("click", () => {
+    if (historyStack.length) selectNode(historyStack.pop(), false);
+  });
+  document.getElementById("lightupBtn").addEventListener("click", () => {
+    if (selected >= 0) toggleLightNode(selected);
+  });
+
+  // Canvas toolbar buttons
+  document.getElementById("btnZoomIn").addEventListener("click", () => {
+    if (viewMode === "tree") camZoom = Math.min(2.6, camZoom * 1.2);
+    else zoom3d = Math.min(2.5, zoom3d * 1.2);
+  });
+  document.getElementById("btnZoomOut").addEventListener("click", () => {
+    if (viewMode === "tree") camZoom = Math.max(0.45, camZoom / 1.2);
+    else zoom3d = Math.max(0.55, zoom3d / 1.2);
+  });
+  document.getElementById("btnFit").addEventListener("click", () => {
+    targetCamX = 0; targetCamY = 15; targetCamZoom = 0.86;
+    zoom3d = 1.0; tilt = -0.22;
+  });
+  document.getElementById("btnCrossToggle").addEventListener("click", e => {
+    showCross = !showCross;
+    e.currentTarget.classList.toggle("on", showCross);
+  });
+  document.getElementById("btnLabelToggle").addEventListener("click", e => {
+    showLabels = !showLabels;
+    e.currentTarget.classList.toggle("on", showLabels);
+  });
+
+  function jumpToNextReady() {
+    const rec = NODES.find(n => isReady(n.idx));
+    if (rec) {
+      if (viewMode === "matrix") switchView("tree");
+      selectNode(rec.idx, true);
+    } else {
+      showToast("🎉 所有知识节点均已点亮！");
+    }
+  }
+  document.getElementById("btnRecommend").addEventListener("click", jumpToNextReady);
+  document.getElementById("mxLightNextBtn").addEventListener("click", jumpToNextReady);
+
+  // Progress Modal Actions
+  document.getElementById("progBtn").addEventListener("click", openProgressModal);
+  document.getElementById("btnCloseModal").addEventListener("click", () => document.getElementById("progModal").classList.remove("on"));
+  document.getElementById("progModal").addEventListener("click", e => {
+    if (e.target.id === "progModal") document.getElementById("progModal").classList.remove("on");
+  });
+  document.getElementById("btnDemoLight").addEventListener("click", () => {
+    const starter = ["root", "e1", "e4", "e7", "z_baijia", "t_xuanzang", "m_zhenghe", "prc_reform"];
+    starter.forEach((id, k) => {
+      const node = NODES.find(n => n.id === id);
+      if (node) {
+        litSet.add(id);
+        evChecks[id] = node.ev.map(() => true);
+        ripples.push({ idx: node.idx, t0: performance.now() + k * 70, color: gColor(node.g) });
+      }
+    });
+    lsSet(STORAGE_LIT, [...litSet]); lsSet(STORAGE_EV, evChecks);
+    updateProgressUI(); openProgressModal();
+    showToast("🌟 已演示点亮主干（" + starter.filter(id => NODES.find(n => n.id === id)).length + " 颗节点）");
+  });
+  document.getElementById("btnResetLit").addEventListener("click", () => {
+    litSet.clear(); evChecks = {};
+    lsSet(STORAGE_LIT, []); lsSet(STORAGE_EV, {});
+    updateProgressUI(); openProgressModal();
+    if (selected >= 0) renderInspector(selected);
+    showToast("已重置点亮记录");
+  });
+  document.getElementById("btnExportJson").addEventListener("click", () => {
+    const payload = { app: "中华文明时序世界树知识成长树V3.1", exportedAt: new Date().toISOString(), litIds: [...litSet], evChecks };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "中华文明世界树_研读档案.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast("已导出个人研读档案 JSON");
+  });
+  document.getElementById("btnImportJson").addEventListener("click", () => document.getElementById("importFile").click());
+  document.getElementById("importFile").addEventListener("change", e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const obj = JSON.parse(reader.result);
+        if (Array.isArray(obj.litIds)) {
+          litSet = new Set(obj.litIds.filter(id => NODES.some(n => n.id === id)));
+          evChecks = obj.evChecks || {};
+          lsSet(STORAGE_LIT, [...litSet]); lsSet(STORAGE_EV, evChecks);
+          updateProgressUI(); openProgressModal();
+          showToast(`已成功恢复 ${litSet.size} 颗点亮记录`);
+        }
+      } catch(err) { showToast("导入失败：JSON 格式无效"); }
+    };
+    reader.readAsText(f);
+    e.target.value = "";
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== document.getElementById("searchInput")) {
+      e.preventDefault();
+      document.getElementById("sidebar").classList.remove("collapsed");
+      document.getElementById("sbOpenBtn").classList.remove("show");
+      document.getElementById("searchInput").focus();
+    } else if (e.key === "Escape") {
+      document.getElementById("progModal").classList.remove("on");
+      closeInspector();
+    }
+  });
+
+  // Animation loop
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(50, now - lastT);
+    lastT = now;
+    if (viewMode === "3d" && !dragging && selected < 0 && hovered < 0) {
+      rotY += autoSpin * dt;
+    }
+    if (viewMode === "tree" && targetCamX !== null) {
+      camX += (targetCamX - camX) * 0.12;
+      camY += (targetCamY - camY) * 0.12;
+      camZoom += (targetCamZoom - camZoom) * 0.12;
+      if (Math.abs(targetCamX - camX) + Math.abs(targetCamY - camY) < 0.8 && Math.abs(targetCamZoom - camZoom) < 0.005) {
+        targetCamX = targetCamY = targetCamZoom = null;
+      }
+    }
+    drawScene(now);
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  applyTheme();
+  updateProgressUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+<script id="worldtree-boot">(function(){var st=document.createElement("style");st.textContent="#sidebar.collapsed{transform:translateX(-460px)!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}";document.head.appendChild(st);var s=document.getElementById("sidebar");if(s)s.classList.add("collapsed");var b=document.getElementById("sbOpenBtn");if(b)b.classList.add("show");var m=document.getElementById("matrixView");if(m)m.classList.add("wide");})();</script></body>
+</html>
