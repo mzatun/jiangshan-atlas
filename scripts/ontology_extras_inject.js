@@ -135,7 +135,7 @@ function injectAcademicExtras(html, kb, mode) {
   const payload = payloadFromKb(kb);
   const data = JSON.stringify(payload).replace(/</g, '\\u003c');
   const re = new RegExp(
-    `\\s*<style id="${STYLE_ID}">[\\s\\S]*?<\\/style>|<script id="${DATA_ID}">[\\s\\S]*?<\\/script>|<script id="${BOOT_ID}">[\\s\\S]*?<\\/script>`,
+    `\\s*<style id="${STYLE_ID}">[\\s\\S]*?<\\/style>\\n?|\\s*<script id="${DATA_ID}">[\\s\\S]*?<\\/script>\\n?|\\s*<script id="${BOOT_ID}">[\\s\\S]*?<\\/script>\\n?`,
     'g'
   );
   html = html.replace(re, '');

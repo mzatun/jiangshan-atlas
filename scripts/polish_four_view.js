@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { injectAcademicExtras } = require('./ontology_extras_inject.js');
+const { injectOntologyNav } = require('./ontology_nav_inject.js');
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'ontology', 'zhonghua-civilization-four-view.html');
 let html = fs.readFileSync(FILE, 'utf8');
@@ -30,5 +31,10 @@ if (!html.includes('id="fourview-fit-boot"')) html = html.replace('</body>', boo
 const KB = JSON.parse(fs.readFileSync(path.join(ROOT, 'ontology', 'zhonghua-civilization-kb.json'), 'utf8'));
 const injected = injectAcademicExtras(html, KB, 'fourview');
 html = injected.html;
+
+// ---------- 注入「返回主站 / 星云树 / Yggdrasil 对比版」导航 ----------
+const nav = injectOntologyNav(html, 'fourview');
+html = nav.html;
+
 fs.writeFileSync(FILE, html, 'utf8');
-console.log(JSON.stringify({ file: path.relative(ROOT, FILE), bytes: Buffer.byteLength(html), replacements: replaced, extrasNodes: injected.nodes }, null, 2));
+console.log(JSON.stringify({ file: path.relative(ROOT, FILE), bytes: Buffer.byteLength(html), replacements: replaced, extrasNodes: injected.nodes, nav: nav.inserted }, null, 2));

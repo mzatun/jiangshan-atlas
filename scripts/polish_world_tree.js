@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { injectAcademicExtras } = require('./ontology_extras_inject.js');
+const { injectOntologyNav } = require('./ontology_nav_inject.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'ontology', 'zhonghua-world-tree-nebula.html');
@@ -154,5 +155,9 @@ const KB = JSON.parse(fs.readFileSync(path.join(ROOT, 'ontology', 'zhonghua-civi
 const injected = injectAcademicExtras(html, KB, 'nebula');
 html = injected.html;
 
+// ---------- 注入「返回主站 / Yggdrasil 对比版」导航 ----------
+const nav = injectOntologyNav(html, 'nebula');
+html = nav.html;
+
 fs.writeFileSync(FILE, html, 'utf8');
-console.log(JSON.stringify({ file: path.relative(ROOT, FILE), bytes: Buffer.byteLength(html), leafOrder: leafOrder.length, replacements: changed.length, extrasNodes: injected.nodes }, null, 2));
+console.log(JSON.stringify({ file: path.relative(ROOT, FILE), bytes: Buffer.byteLength(html), leafOrder: leafOrder.length, replacements: changed.length, extrasNodes: injected.nodes, nav: nav.inserted }, null, 2));

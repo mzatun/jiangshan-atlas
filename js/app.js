@@ -2374,12 +2374,29 @@
           moreBtn.setAttribute('aria-label', moreLbl);
         }
       }
+      const ontologyBtn = this._id('act-ontology-tree');
+      if (ontologyBtn) {
+        const ontTitle =
+          this.locale === 'en'
+            ? 'Open the Civilization World Tree (ontology visualization)'
+            : this._zh('进入中华文明时序世界树 · 星云图');
+        ontologyBtn.title = ontTitle;
+        ontologyBtn.setAttribute('aria-label', ontTitle);
+        const ontLbl = this._id('lbl-ontology-btn');
+        if (ontLbl) ontLbl.textContent = this.locale === 'en' ? 'World Tree' : this._zh('文明树');
+      }
       const setMoreCopy = (id, enTxt, zhTxt) => {
         const el = this._id(id);
         if (el) el.textContent = this.locale === 'en' ? enTxt : this._zh(zhTxt);
       };
       setMoreCopy('lbl-more-cite', 'Citation & Source Notes', '学术引用与史料说明');
       setMoreCopy('sub-more-cite', 'Data sources · Licenses · Citation formats', '数据来源 · 授权 · 引用格式');
+      setMoreCopy('lbl-more-nebula', 'Civilization World Tree · Nebula Edition', '中华文明时序世界树 · 星云版');
+      setMoreCopy('sub-more-nebula', '80 nodes · 7 eras · 54 civilization nodes · deep links to map', '80 节点 · 7 纪元 · 54 文明节点 · 可回跳地图');
+      setMoreCopy('lbl-more-yggdrasil', 'Civilization World Tree · Yggdrasil (A/B Test)', '中华文明时序世界树 · Yggdrasil 对比版');
+      setMoreCopy('sub-more-yggdrasil', '132 nodes · 6 eras · 22 classic stories', '132 节点 · 6 纪元 · 22 则经典故事（A/B 测试）');
+      setMoreCopy('lbl-more-fourview', 'Civilization Ontology · Four Views', '中华文明时序本体 · 四视图');
+      setMoreCopy('sub-more-fourview', 'Mind map · Matrix · Graph · Inquiry routes', '思维导图 · 文明矩阵 · 知识图谱 · 探究路线');
       setMoreCopy('lbl-export-geojson', 'Export Snapshot GeoJSON', '导出当前快照 GeoJSON');
       setMoreCopy('sub-export-geojson', 'Current year · polities / prefectures / regions', '当前年份 · 疆域/政区/古地名');
       setMoreCopy('lbl-export-csv', 'Export Milestones CSV', '导出本朝大事 CSV');

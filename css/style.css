@@ -368,6 +368,10 @@ h2 {
   transition: transform 0.15s ease, color 0.15s ease;
 }
 
+.ontology-tree-btn {
+  text-decoration: none;
+}
+
 .github-star-btn:hover {
   color: var(--text-main);
 }
@@ -417,6 +421,8 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  max-height: calc(100vh - 78px);
+  overflow-y: auto;
 }
 
 .more-pop-link {
