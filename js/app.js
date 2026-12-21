@@ -996,6 +996,24 @@
       return this._personPromise;
     }
 
+    _isLoreLayerLoaded() {
+      return typeof this._renderLorePins === 'function';
+    }
+
+    _ensureLoreLayer() {
+      if (this._isLoreLayerLoaded()) return Promise.resolve(true);
+      if (!this._loreLayerPromise) {
+        this._loreLayerPromise = this._loadScriptOnce(
+          this._lazyAssetUrl('js/lore_layer.js', 'vLoreLayer')
+        ).then(() => {
+          if (this._isLoreLayerLoaded()) return true;
+          this._loreLayerPromise = null;
+          return false;
+        });
+      }
+      return this._loreLayerPromise;
+    }
+
     _isFeedbackLoaded() {
       return typeof this.openFeedbackModal === 'function';
     }
@@ -2279,6 +2297,16 @@
       const grpMod = this._id('txt-layer-grp-mod');
       if (grpMod) {
         grpMod.textContent = this.uiStr('layer_grp_mod', '山川与现代参照');
+      }
+      const setLayerText = (id, key, fallback) => {
+        const el = this._id(id);
+        if (el) el.textContent = this.uiStr(key, fallback);
+      };
+      setLayerText('txt-layer-grp-teaching', 'layer_grp_teach', '教学专题标记（点击查看）');
+      setLayerText('lbl-lore-persons', 'toggle_lore_persons', '人物标记');
+      setLayerText('lbl-lore-topics', 'toggle_lore_topics', '史事国器');
+      if (typeof this._renderLorePins === 'function' && this.dynasties) {
+        this._renderLorePins(this.dynasties[this.dynastyIdx]);
       }
       this._id('lbl-provinces').textContent = this.uiStr('toggle_modern', '现代省界');
       this._id('lbl-prov-names').textContent = this.uiStr('toggle_modern_labels', '现代省名');
@@ -4239,6 +4267,7 @@
         });
       });
       this._updateMilestoneStates(dynasty);
+      if (typeof this._renderLorePins === 'function') this._renderLorePins(dynasty);
       this._rescaleSvgTypography();
       if (!this._deferTypographyDepth) {
         if (
@@ -8906,7 +8935,7 @@
       // Scale static markers (milestones, journey waypoints, directional chevrons, challenge pins, genealogy overlays)
       this.svg
         .querySelectorAll(
-          '.milestone-pin, #grp-journey g[data-x], #grp-challenge g[data-x], #grp-genealogy g[data-x]'
+          '.milestone-pin, .lore-pin, #grp-journey g[data-x], #grp-challenge g[data-x], #grp-genealogy g[data-x]'
         )
         .forEach((node) => {
           if (this.activePerson && node.classList && node.classList.contains('journey-node')) {
@@ -11022,6 +11051,22 @@
         }
         this._syncStepNavTooltips();
         this._rescaleSvgTypography();
+      });
+      ['chk-lore-persons', 'chk-lore-topics'].forEach((id) => {
+        const chk = this._id(id);
+        if (!chk) return;
+        chk.addEventListener('change', () => {
+          const run = () => {
+            if (typeof this._renderLorePins === 'function') {
+              this._renderLorePins(this.dynasties[this.dynastyIdx]);
+            }
+          };
+          if (!chk.checked) {
+            run();
+            return;
+          }
+          Promise.all([this._ensureLoreLayer(), this._ensurePerson(), this._ensureLoreDetail()]).then(run);
+        });
       });
 
       this._id('act-reset-camera').addEventListener('click', () => this.resetCamera());

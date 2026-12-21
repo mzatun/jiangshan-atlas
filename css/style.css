@@ -1017,9 +1017,86 @@ html.deeplink-boot #inp-year {
 #grp-region-labels.is-hidden,
 #grp-settlements.is-hidden,
 #grp-corridors.is-hidden,
-#grp-milestones.is-hidden {
+#grp-milestones.is-hidden,
+#grp-lore-pins.is-hidden {
   opacity: 0;
   pointer-events: none;
+}
+
+#viewport-frame.has-active-person #grp-lore-pins,
+#viewport-frame.has-active-challenge #grp-lore-pins {
+  display: none;
+}
+
+.layer-cnt {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.65;
+  margin-left: 1px;
+}
+
+.layer-cnt:empty {
+  display: none;
+}
+
+#grp-lore-pins {
+  pointer-events: none;
+}
+
+.lore-pin {
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+}
+
+.lore-pin .lp-badge {
+  fill: #fbf7ee;
+  stroke: var(--vermilion, #b5452f);
+  stroke-width: 1.5;
+  transition: fill 0.15s, stroke 0.15s;
+}
+
+.lore-pin .lp-glyph {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: var(--vermilion, #b5452f);
+  text-anchor: middle;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lore-pin .lp-name {
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text-main, #2b2622);
+  paint-order: stroke;
+  stroke: rgba(246, 241, 230, 0.95);
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lore-pin.is-topic .lp-badge {
+  fill: var(--vermilion, #b5452f);
+  stroke: #7d2c1d;
+}
+
+.lore-pin.is-topic .lp-glyph {
+  fill: #fffaf0;
+  font-size: 9px;
+}
+
+.lore-pin:hover .lp-badge,
+.lore-pin:focus-visible .lp-badge {
+  filter: drop-shadow(0 1px 3px rgba(181, 69, 47, 0.45));
+}
+
+.lore-pin:hover .lp-name,
+.lore-pin:focus-visible .lp-name {
+  fill: var(--vermilion, #b5452f);
 }
 
 .polity-shape {

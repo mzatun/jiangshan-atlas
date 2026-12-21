@@ -60,6 +60,7 @@ const LAZY_ATTR_ASSETS = [
   { attr: 'data-v-quotes', datasetKey: 'vQuotes', relPath: 'js/milestone_quotes.js' },
   { attr: 'data-v-person', datasetKey: 'vPerson', relPath: 'js/atlas_person.js' },
   { attr: 'data-v-person-media', datasetKey: 'vPersonMedia', relPath: 'js/person_media.js' },
+  { attr: 'data-v-lore-layer', datasetKey: 'vLoreLayer', relPath: 'js/lore_layer.js' },
   { attr: 'data-v-genealogy', datasetKey: 'vGenealogy', relPath: 'js/atlas_genealogy.js' },
   { attr: 'data-v-feedback', datasetKey: 'vFeedback', relPath: 'js/atlas_feedback.js' },
 ];
