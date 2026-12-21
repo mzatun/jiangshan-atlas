@@ -2203,6 +2203,74 @@
       });
     }
 
+    _ensurePersonMedia() {
+      if (typeof window === 'undefined') return Promise.resolve(null);
+      if (window.ATLAS_PERSON_MEDIA) return Promise.resolve(window.ATLAS_PERSON_MEDIA);
+      if (!this._personMediaPromise) {
+        const url =
+          typeof this._lazyAssetUrl === 'function'
+            ? this._lazyAssetUrl('js/person_media.js', 'vPersonMedia')
+            : 'js/person_media.js';
+        this._personMediaPromise = this._loadScriptOnce(url).then(
+          () => window.ATLAS_PERSON_MEDIA || null
+        );
+      }
+      return this._personMediaPromise;
+    }
+
+    // 外链参考图与外部数据库检索入口（维基百科 / 维基文库 / ctext）；不内置任何外部图片文件。
+    _personMediaHtml(profile, isEn) {
+      const data = typeof window !== 'undefined' ? window.ATLAS_PERSON_MEDIA : null;
+      const rec = data && profile ? data[profile.key] : null;
+      if (!rec) return '';
+      const name = profile.zh || profile.en || '';
+      const enc = encodeURIComponent(name);
+      const links = [];
+      const wikiHref = rec.u || 'https://zh.wikipedia.org/w/index.php?search=' + enc;
+      const wikiLabel = rec.u
+        ? isEn
+          ? 'Wikipedia (ZH)'
+          : '维基百科条目'
+        : isEn
+          ? 'Search Wikipedia (ZH)'
+          : '维基百科检索';
+      links.push(
+        `<a class="person-ext-link" href="${escHtml(wikiHref)}" target="_blank" rel="noopener noreferrer">${wikiLabel} ↗</a>`
+      );
+      links.push(
+        `<a class="person-ext-link" href="https://zh.wikisource.org/w/index.php?search=${enc}" target="_blank" rel="noopener noreferrer">${isEn ? 'Search Wikisource (ZH)' : '维基文库检索'} ↗</a>`
+      );
+      if (!profile.isRelic) {
+        links.push(
+          `<a class="person-ext-link" href="https://ctext.org/searchbooks.pl?if=gb&searchu=${enc}" target="_blank" rel="noopener noreferrer">${isEn ? 'Search ctext.org' : 'ctext 古籍检索'} ↗</a>`
+        );
+      }
+      let figureHtml = '';
+      if (rec.i && rec.i.t) {
+        const lic = rec.i.l || '';
+        const artist = rec.i.a || '';
+        const capParts = [];
+        if (artist) capParts.push(escHtml(artist));
+        if (lic) capParts.push(escHtml(lic));
+        const capText = capParts.join(' · ');
+        const fileHref = rec.i.f || rec.i.t;
+        figureHtml = `<div class="person-media-figure">
+            <a href="${escHtml(fileHref)}" target="_blank" rel="noopener noreferrer"><img class="person-media-thumb" src="${escHtml(rec.i.t)}" alt="${escHtml(name)} · ${isEn ? 'reference image' : '参考图像'}（Wikimedia Commons）" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-person-media-img="1" /></a>
+            <div class="person-media-caption">${capText ? capText + ' · ' : ''}<a href="${escHtml(fileHref)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></div>
+          </div>`;
+      }
+      const note = profile.isStory
+        ? isEn
+          ? 'External map/reference image (Wikimedia Commons); verify the original description.'
+          : '外链形势图或参考图像（维基共享资源），仅作空间背景参考，请以原图说明为准。'
+        : isEn
+          ? 'External reference image (later portrait, statue photo or historical photo); not a contemporary likeness.'
+          : '外链参考图，多为后世绘像、塑像照片或历史影像，非同时代写实肖像。';
+      return `<div class="person-media${figureHtml ? '' : ' no-figure'}">${figureHtml}<div class="person-media-aside"><div class="person-media-links">${links.join(
+        ''
+      )}</div><div class="person-media-note">${note}</div></div></div>`;
+    }
+
     _renderPersonChronicleCard(preserveScroll = false) {
       if (!this.activePerson) return;
       const {
@@ -2437,7 +2505,20 @@
               ? (isEn ? profile.descEn : profile.descZh) || ''
               : '';
 
-          if (subTitle || descText) {
+          const mediaHtml = this._personMediaHtml(profile, isEn);
+          if (!mediaHtml && typeof this._ensurePersonMedia === 'function') {
+            const activeKey = profile.key;
+            this._ensurePersonMedia().then((d) => {
+              if (!d) return;
+              const ap = this.activePerson;
+              if (ap && !ap.isMulti && ap.profile && ap.profile.key === activeKey) {
+                // 外部数据到时人物卡已渲染过（同 key 会被 preserveScroll 提前返回），这里须强制重绘 lore 区
+                this._lastPersonCardKey = null;
+                this._renderPersonChronicleCard(false);
+              }
+            });
+          }
+          if (subTitle || descText || mediaHtml) {
             let campLegendHtml = '';
             if (profile.isStory && Array.isArray(profile.camps) && profile.camps.length >= 2) {
               const cItems = profile.camps
@@ -2453,7 +2534,16 @@
             loreEl.innerHTML =
               `<div class="pass-lore-head"><span class="pass-lore-badge">${badgeLabel}</span><span class="pass-lore-range">${subTitle}</span></div>` +
               (descText ? `<div class="pass-lore-desc">${descText}</div>` : '') +
-              campLegendHtml;
+              campLegendHtml +
+              mediaHtml;
+            loreEl.querySelectorAll('[data-person-media-img]').forEach((img) => {
+              const hide = () => {
+                const fig = img.closest ? img.closest('.person-media-figure') : null;
+                if (fig) fig.style.display = 'none';
+              };
+              if (img.complete && img.naturalWidth === 0) hide();
+              else img.addEventListener('error', hide, { once: true });
+            });
             loreEl.classList.remove('is-hidden');
           } else {
             loreEl.innerHTML = '';

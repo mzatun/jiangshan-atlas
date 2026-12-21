@@ -1,5 +1,10 @@
 # Chronicles of the Realm · 江山时序
 
+> **Unofficial teaching derivative (2026-12)**
+> This repository is an **unofficial teaching derivative** of [DeanChensj/jiangshan-map](https://github.com/DeanChensj/jiangshan-map) (GPL-3.0), maintained by Guangrui Zhong ([mzatun](https://github.com/mzatun)) at <https://mzatun.github.io/jiangshan-atlas/>.
+> Teaching-edition additions: clickable chapter-level source links (Chinese Wikisource), vetted primary-source excerpts, person/event profile links with attributed Wikimedia Commons thumbnails, an academic citation page ([`cite.html`](cite.html)), and current-snapshot export to GeoJSON/CSV. Upstream analytics and feedback backend are disabled.
+> The upstream official site remains <https://deanchen.me/jiangshan-map/>. This project does not represent the upstream author. See [`cite.html`](cite.html) and [`NOTICE`](NOTICE) for full sources, licences and citation formats. The rest of this README is the upstream original, with its official links kept intact.
+
 <p align="left">
   <strong>English</strong> · <a href="README_ZH.md">简体中文 (Chinese)</a> · <a href="README_ZH_HANT.md">繁體中文 (Traditional Chinese)</a> · <a href="README_JA.md">日本語 (Japanese)</a>
 </p>

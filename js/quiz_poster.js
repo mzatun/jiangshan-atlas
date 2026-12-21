@@ -8,8 +8,8 @@
 
   const POSTER_W = 750;
   const POSTER_H = 1000;
-  const SHARE_URL_DISPLAY = 'deanchen.me/jiangshan-map/?quiz=locate';
-  const SHARE_URL_FULL = 'https://deanchen.me/jiangshan-map/?quiz=locate';
+  const SHARE_URL_DISPLAY = 'mzatun.github.io/jiangshan-atlas/?quiz=locate';
+  const SHARE_URL_FULL = 'https://mzatun.github.io/jiangshan-atlas/?quiz=locate';
   const TERRAIN_ASSET_PATH = 'assets/terrain_relief_mobile.webp';
   const POSTER_RIVER_NAMES = new Set([
     'Jinsha',
@@ -19,7 +19,7 @@
     'Huang',
   ]);
 
-  // ISO-18004 Version 3-L (29x29) encoding https://deanchen.me/jiangshan-map/?quiz=locate
+  // ISO-18004 Version 3-L (29x29) encoding https://mzatun.github.io/jiangshan-atlas/?quiz=locate
   const QR_MATRIX = [
     '11111110010010010011001111111',
     '10000010001111111101101000001',

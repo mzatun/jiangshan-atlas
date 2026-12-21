@@ -869,11 +869,23 @@
     // One promise per page: a failed load is not retried, so autoplay cannot keep appending tags.
     _ensureMilestoneSources() {
       if (typeof window === 'undefined') return Promise.resolve(null);
-      if (window.ATLAS_MILESTONE_SOURCES) return Promise.resolve(window.ATLAS_MILESTONE_SOURCES);
+      if (window.ATLAS_MILESTONE_SOURCES && window.ATLAS_MILESTONE_QUOTES) {
+        return Promise.resolve(window.ATLAS_MILESTONE_SOURCES);
+      }
       if (!this._milestoneSourcesPromise) {
-        this._milestoneSourcesPromise = this._loadScriptOnce(
-          this._lazyAssetUrl('js/milestone_sources.js', 'vSources')
-        ).then(() => window.ATLAS_MILESTONE_SOURCES || null);
+        const loads = [];
+        if (!window.ATLAS_MILESTONE_SOURCES) {
+          loads.push(this._loadScriptOnce(this._lazyAssetUrl('js/milestone_sources.js', 'vSources')));
+          loads.push(this._loadScriptOnce(this._lazyAssetUrl('js/milestone_source_links.js', 'vSourceLinks')));
+        }
+        if (!window.ATLAS_MILESTONE_QUOTES) {
+          // 原文摘录为可选增强：加载失败不影响史源行展示
+          loads.push(
+            this._loadScriptOnce(this._lazyAssetUrl('js/milestone_quotes.js', 'vQuotes')).catch(() => null)
+          );
+        }
+        if (!loads.length) return Promise.resolve(window.ATLAS_MILESTONE_SOURCES || null);
+        this._milestoneSourcesPromise = Promise.all(loads).then(() => window.ATLAS_MILESTONE_SOURCES || null);
       }
       return this._milestoneSourcesPromise;
     }
@@ -2322,13 +2334,13 @@
       if (ghBtn) {
         ghBtn.title =
           this.locale === 'en'
-            ? 'Star DeanChensj/jiangshan-map on GitHub'
-            : this._zh('在 GitHub 上为「江山时序」点亮 Star');
+            ? 'View the teaching edition source on GitHub (mzatun/jiangshan-atlas)'
+            : this._zh('在 GitHub 查看「江山时序」教学衍生版源码');
       }
       const moreBtn = this._id('act-more-menu');
       if (moreBtn) {
         const moreLbl =
-          this.locale === 'en' ? 'Story & author links' : this._zh('创作手记与更多链接');
+          this.locale === 'en' ? 'Sources & tools' : this._zh('史料链接与更多工具');
         moreBtn.title = moreLbl;
         if (typeof moreBtn.setAttribute === 'function') {
           moreBtn.setAttribute('aria-label', moreLbl);
@@ -2338,14 +2350,22 @@
         const el = this._id(id);
         if (el) el.textContent = this.locale === 'en' ? enTxt : this._zh(zhTxt);
       };
-      setMoreCopy('lbl-more-story', 'Making-Of Essay (ZH)', '创作手记 · 幕后故事');
+      setMoreCopy('lbl-more-cite', 'Citation & Source Notes', '学术引用与史料说明');
+      setMoreCopy('sub-more-cite', 'Data sources · Licenses · Citation formats', '数据来源 · 授权 · 引用格式');
+      setMoreCopy('lbl-export-geojson', 'Export Snapshot GeoJSON', '导出当前快照 GeoJSON');
+      setMoreCopy('sub-export-geojson', 'Current year · polities / prefectures / regions', '当前年份 · 疆域/政区/古地名');
+      setMoreCopy('lbl-export-csv', 'Export Milestones CSV', '导出本朝大事 CSV');
+      setMoreCopy('sub-export-csv', 'Year · event · place · sources', '年份 · 事件 · 地点 · 史源');
+      setMoreCopy('lbl-more-upstream', 'Upstream Original · Jiangshan Atlas', '上游原作 · 江山时序');
+      setMoreCopy('sub-more-upstream', 'DeanChensj/jiangshan-map · Unofficial teaching derivative', 'DeanChensj/jiangshan-map · 本站为非官方教学衍生版');
+      setMoreCopy('lbl-more-story', "Original Author's Making-Of Essay (ZH)", '原作者创作手记 · 幕后故事');
       setMoreCopy('sub-more-story', 'From textbook maps to Jiangshan', '从课本插图到开源历史地图');
-      setMoreCopy('lbl-more-about', 'About & More Projects', '作者博客 · 更多作品');
+      setMoreCopy('lbl-more-about', "Original Author's Blog & Projects", '原作者博客 · 更多作品');
       setMoreCopy('sub-more-about', 'deanchen.me', 'deanchen.me');
-      setMoreCopy('lbl-more-contact', 'Guestbook & Feedback', '留言与勘误');
-      setMoreCopy('sub-more-contact', 'Public notes · Report errata', '访客留言 · 史料勘误反馈');
-      setMoreCopy('lbl-more-github', 'GitHub Repository', 'GitHub 开源仓库');
-      setMoreCopy('sub-more-github', 'DeanChensj/jiangshan-map · ★ Star', 'DeanChensj/jiangshan-map · ★ Star');
+      setMoreCopy('lbl-more-contact', 'Feedback & Data Errata', '问题反馈与史料勘误');
+      setMoreCopy('sub-more-contact', 'GitHub Issues · Teaching edition', 'GitHub Issues · 教学衍生版');
+      setMoreCopy('lbl-more-github', 'Project Repository', '本项目开源仓库');
+      setMoreCopy('sub-more-github', 'mzatun/jiangshan-atlas · Teaching edition', 'mzatun/jiangshan-atlas · 教学衍生版');
       if (typeof this._updateFeedbackUi === 'function') this._updateFeedbackUi();
       this._updateMusicUi();
       this._updateAutoplayUi();
@@ -2371,7 +2391,7 @@
       this._id('txt-milestones-heading').textContent = this.uiStr('events_h', '重大事件');
       this._id('txt-disclaimer').textContent = this.uiStr(
         'caveat',
-        '历史疆域与政区为示意性近似，非精确测绘边界。地形晕渲据 SRTM、GMTED2010 公开高程数据。'
+        '历史疆域与政区为示意性近似，非精确测绘边界。地形晕渲据 SRTM、GMTED2010 公开高程数据。本站为非官方教学衍生版，原作 DeanChensj/jiangshan-map。'
       );
       this._id('txt-year-suffix').textContent = this.uiStr('year_unit', '年');
       this._syncStepNavTooltips();
@@ -6279,7 +6299,7 @@
     // ---------------- Chronicle Sidebar ----------------
     _syncDocumentSeoMeta() {
       if (typeof document === 'undefined') return;
-      const baseSiteUrl = 'https://deanchen.me/jiangshan-map/';
+      const baseSiteUrl = 'https://mzatun.github.io/jiangshan-atlas/';
       const isEn = this.locale === 'en';
       const cur = this.dynasties && this.dynasties[this.dynastyIdx];
       let pageTitle = isEn
@@ -6356,7 +6376,7 @@
         'aria-label',
         'Historical Dynasties, Person Chronicles & Strategic Passes Directory'
       );
-      const baseSiteUrl = 'https://deanchen.me/jiangshan-map/';
+      const baseSiteUrl = 'https://mzatun.github.io/jiangshan-atlas/';
       const dynItems = (this.dynasties || [])
         .map((d) => {
           const dName = this.dynastyName(d);
@@ -6705,31 +6725,216 @@
         .join(' ');
     }
 
-    // "据《资治通鉴》卷81 《晋书》卷26、43" (at most 2 works, " 等" when more exist).
-    // Each work is one unbreakable unit; the line wraps only between works (css/style.css).
+    // Resolve a Wikisource page URL for a cited work/chapter (data: js/milestone_source_links.js).
+    _milestoneSourceUrl(title, chapter) {
+      const idx = typeof window !== 'undefined' ? window.ATLAS_SOURCE_LINKS : null;
+      const entry = idx && idx[title];
+      if (!entry) return '';
+      const page = chapter && entry.chapters && entry.chapters[chapter];
+      if (page) {
+        return 'https://zh.wikisource.org/wiki/' + page.split('/').map(encodeURIComponent).join('/');
+      }
+      return entry.baseUrl || '';
+    }
+
+    // Source line HTML: each cited work / chapter links to the Wikisource page for verification.
     _milestoneSourceHtml(groups) {
       if (!Array.isArray(groups) || !groups.length) return '';
       const shown = groups.slice(0, 2);
       const hasMore = groups.length > 2;
       const parts = shown.map(([title, chapters], i) => {
-        const ch = this._formatMilestoneChapters(chapters);
+        const list = (chapters || []).filter(Boolean);
+        const workUrl = this._milestoneSourceUrl(title, list.length === 1 ? list[0] : '');
+        const lead = i ? '' : '据';
+        const titleHtml = workUrl
+          ? `<a class="ev-src-title-link" href="${escHtml(workUrl)}" target="_blank" rel="noopener noreferrer" title="在维基文库核验《${escHtml(title)}》原文">《${escHtml(title)}》</a>`
+          : `《${escHtml(title)}》`;
+        const chHtml = list
+          .map((c, j) => {
+            const disp = j > 0 && list[0].startsWith('卷') && c.startsWith('卷') ? c.slice(1) : c;
+            const u = this._milestoneSourceUrl(title, c);
+            if (!u) return escHtml(disp);
+            return `<a class="ev-src-ch-link" href="${escHtml(u)}" target="_blank" rel="noopener noreferrer" title="维基文库原文 · 《${escHtml(title)}》${escHtml(c)}">${escHtml(disp)}</a>`;
+          })
+          .join('、');
         const tail = hasMore && i === shown.length - 1 ? ' 等' : '';
-        return `<span class="ev-src-work">${i ? '' : '据'}《${escHtml(title)}》${escHtml(ch)}${tail}</span>`;
+        return `<span class="ev-src-work">${lead}${titleHtml}${chHtml}${tail}</span>`;
       });
       return parts.join(' ');
+    }
+
+    // Vetted primary-source excerpt under the source line (data: js/milestone_quotes.js).
+    _milestoneQuoteHtml(q) {
+      if (!q || !q.q) return '';
+      const tag = this.locale === 'zh-tw' ? '原文摘錄' : '原文摘录';
+      const srcHtml = q.u
+        ? `<a class="ev-quote-src" href="${escHtml(q.u)}" target="_blank" rel="noopener noreferrer" title="在维基文库核验该段原文">${escHtml(q.src || '')}</a>`
+        : `<span class="ev-quote-src">${escHtml(q.src || '')}</span>`;
+      const noteHtml = q.note ? `<span class="ev-quote-note">${escHtml(q.note)}</span>` : '';
+      return `<div class="ev-quote-head"><span class="ev-quote-tag">${tag}</span>${srcHtml}${noteHtml}</div>` +
+        `<span class="ev-quote-text">${escHtml(q.q)}</span>`;
+    }
+
+    // ---------------- Snapshot / Milestone Export (Teaching Edition) ----------------
+
+    _downloadTextFile(filename, text, mime) {
+      if (typeof document === 'undefined' || typeof Blob === 'undefined') return;
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }, 1500);
+    }
+
+    _exportMeta(dynasty, year, snapKey) {
+      return {
+        source: '江山时序 · 教学衍生版（非官方）',
+        source_url: 'https://mzatun.github.io/jiangshan-atlas/',
+        upstream: 'https://github.com/DeanChensj/jiangshan-map',
+        generated_at: new Date().toISOString(),
+        dynasty_key: dynasty.key,
+        dynasty_title: dynasty.title,
+        year: year,
+        snapshot_key: snapKey,
+        boundary_notice:
+          '历史疆域与政区为示意性近似，非精确测绘边界；不可直接用于边界主张或工程测绘。',
+        license_notice:
+          '代码 GPL-3.0；底图与政区层来源与授权见 cite.html（其中 CHGIS 郡州府层仅限学术非商业使用，不得再分发）。',
+      };
+    }
+
+    // Export the currently displayed snapshot (polities / prefectures / first-level regions) as GeoJSON.
+    async _exportCurrentSnapshotGeoJSON() {
+      const dynasty = this.dynasties && this.dynasties[this.dynastyIdx];
+      if (!dynasty) return;
+      const year = this.year;
+      const snapKey = this._resolveSnapKey(dynasty, year);
+      const snap = await this._fetchSnapshot(snapKey);
+      if (!snap) return;
+      const feats = [];
+      const pushLayer = (items, layer) => {
+        (items || []).forEach((it) => {
+          if (!it || !it.shape || !it.shape.coordinates) return;
+          const props = {
+            layer: layer,
+            name: it.title || '',
+            dynasty_key: dynasty.key,
+            dynasty: this.locale === 'en' ? (dynasty.titleEn || dynasty.title) : dynasty.title,
+            year: year,
+          };
+          if (layer === 'polity') {
+            props.role = it.role || '';
+            props.tint = it.tint || '';
+          } else {
+            props.category = it.category || '';
+          }
+          if (it.fullTitle) props.full_title = it.fullTitle;
+          if (Array.isArray(it.anchor)) {
+            props.anchor_lon = it.anchor[0];
+            props.anchor_lat = it.anchor[1];
+          }
+          feats.push({
+            type: 'Feature',
+            geometry: { type: it.shape.type, coordinates: it.shape.coordinates },
+            properties: props,
+          });
+        });
+      };
+      pushLayer(snap.polities, 'polity');
+      pushLayer(snap.prefectures, 'prefecture');
+      pushLayer(snap.regions, 'region');
+      const meta = this._exportMeta(dynasty, year, snapKey);
+      meta.feature_counts = {
+        polity: feats.filter((f) => f.properties.layer === 'polity').length,
+        prefecture: feats.filter((f) => f.properties.layer === 'prefecture').length,
+        region: feats.filter((f) => f.properties.layer === 'region').length,
+        total: feats.length,
+      };
+      meta.citation =
+        '钟广锐（教学衍生版），基于 DeanChensj《江山时序》，Jiangshan Atlas Teaching Edition, ' +
+        'https://mzatun.github.io/jiangshan-atlas/（导出年份 ' + year + '）';
+      const fc = { type: 'FeatureCollection', name: 'jiangshan_atlas_' + dynasty.key + '_' + year, metadata: meta, features: feats };
+      this._downloadTextFile(
+        'jiangshan_atlas_' + dynasty.key + '_' + year + '.geojson',
+        JSON.stringify(fc),
+        'application/geo+json;charset=utf-8'
+      );
+    }
+
+    _csvCell(v) {
+      const t = v == null ? '' : String(v);
+      return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    }
+
+    _milestoneSourcePlain(groups) {
+      if (!Array.isArray(groups) || !groups.length) return '';
+      return groups
+        .map(([title, chapters], i) => (i ? '' : '据') + '《' + title + '》' + this._formatMilestoneChapters(chapters))
+        .join(' ');
+    }
+
+    _milestoneSourceFirstUrl(groups) {
+      if (!Array.isArray(groups)) return '';
+      for (const [title, chapters] of groups) {
+        const list = (chapters || []).filter(Boolean);
+        for (const c of list.length ? list : ['']) {
+          const u = this._milestoneSourceUrl(title, c);
+          if (u) return u;
+        }
+      }
+      return '';
+    }
+
+    // Export this dynasty's milestone table with sources as UTF-8 (BOM) CSV for spreadsheet/teaching use.
+    async _exportDynastyMilestonesCSV() {
+      const dynasty = this.dynasties && this.dynasties[this.dynastyIdx];
+      if (!dynasty) return;
+      const sources = await this._ensureMilestoneSources();
+      const rows = [
+        ['朝代', '年份', '大事', '地点', '经度', '纬度', '史源', '史源链接', '数据来源'],
+      ];
+      (dynasty.milestones || []).forEach((m) => {
+        const groups = sources ? sources[dynasty.key + ':' + m.year] : null;
+        const coord = Array.isArray(m.coord) ? m.coord : [];
+        rows.push([
+          dynasty.title,
+          m.year,
+          m.headline || '',
+          m.site || '',
+          coord.length ? coord[0] : '',
+          coord.length > 1 ? coord[1] : '',
+          this._milestoneSourcePlain(groups),
+          this._milestoneSourceFirstUrl(groups),
+          '江山时序·教学衍生版（非官方）',
+        ]);
+      });
+      const csv = '\uFEFF' + rows.map((r) => r.map((c) => this._csvCell(c)).join(',')).join('\r\n') + '\r\n';
+      this._downloadTextFile(
+        'jiangshan_milestones_' + dynasty.key + '.csv',
+        csv,
+        'text/csv;charset=utf-8'
+      );
     }
 
     // Source line under the highlighted milestone; Chinese locales only.
     _syncMilestoneSource(dynasty) {
       const listEl = this._id('milestone-list');
       if (!listEl || typeof listEl.querySelectorAll !== 'function') return;
-      listEl.querySelectorAll('.ev-src').forEach((n) => n.remove());
+      listEl.querySelectorAll('.ev-src, .ev-quote').forEach((n) => n.remove());
       if (this.locale === 'en' || this.activePolity || !dynasty) return;
       const idx = this._activeMilestoneIndex(dynasty);
       const m = (dynasty.milestones || [])[idx];
       const li = listEl.children[idx];
       if (!m || !li) return;
       const data = typeof window !== 'undefined' ? window.ATLAS_MILESTONE_SOURCES : null;
+      const quotes = typeof window !== 'undefined' ? window.ATLAS_MILESTONE_QUOTES : null;
       if (!data) {
         this._ensureMilestoneSources().then((loaded) => {
           if (loaded) this._syncMilestoneSource(this.dynasties[this.dynastyIdx]);
@@ -6747,6 +6952,18 @@
       }
       li.appendChild(line);
       if (this.locale === 'zh-tw') this._applyZhHantDom(line);
+      const q = quotes && quotes[`${dynasty.key}:${m.year}`];
+      const qHtml = this._milestoneQuoteHtml(q);
+      if (qHtml) {
+        const qline = document.createElement('div');
+        qline.className = 'ev-quote';
+        qline.innerHTML = qHtml;
+        li.appendChild(qline);
+        if (this.locale === 'zh-tw') {
+          const head = qline.querySelector('.ev-quote-head');
+          if (head) this._applyZhHantDom(head);
+        }
+      }
     }
 
     // ---------------- Scrubber / Timeline ----------------
@@ -10716,13 +10933,22 @@
         morePopover.addEventListener('click', () => {
           this._closeMorePopover();
         });
-        const contactLink = this._id('lnk-more-contact');
-        if (contactLink) {
-          contactLink.addEventListener('click', (e) => {
+        const exportGeoBtn = this._id('btn-export-geojson');
+        if (exportGeoBtn) {
+          exportGeoBtn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
             this._closeMorePopover();
-            this._openFeedback('comment');
+            Promise.resolve(this._exportCurrentSnapshotGeoJSON()).catch(() => {});
+          });
+        }
+        const exportCsvBtn = this._id('btn-export-csv');
+        if (exportCsvBtn) {
+          exportCsvBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            this._closeMorePopover();
+            Promise.resolve(this._exportDynastyMilestonesCSV()).catch(() => {});
           });
         }
         document.addEventListener('pointerdown', (e) => {

@@ -6,9 +6,9 @@
 (function () {
   'use strict';
 
-  const DEFAULT_API = 'https://feedback.deanchen.me';
+  const DEFAULT_API = ''; // Teaching edition: upstream feedback backend is not used (apiBase() returns '' → same-origin; entry is a GitHub Issues link).
   const CONTACT_EMAIL = 'deancsj@gmail.com';
-  const GITHUB_ISSUES_URL = 'https://github.com/DeanChensj/jiangshan-map/issues';
+  const GITHUB_ISSUES_URL = 'https://github.com/mzatun/jiangshan-atlas/issues';
   const PAGE_SIZE = 20;
 
   function apiBase() {

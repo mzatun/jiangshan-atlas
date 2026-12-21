@@ -56,7 +56,10 @@ const LAZY_ATTR_ASSETS = [
   { attr: 'data-v-quiz-poster', datasetKey: 'vQuizPoster', relPath: 'js/quiz_poster.js' },
   { attr: 'data-v-narrator', datasetKey: 'vNarrator', relPath: 'js/atlas_narrator.js' },
   { attr: 'data-v-sources', datasetKey: 'vSources', relPath: 'js/milestone_sources.js' },
+  { attr: 'data-v-source-links', datasetKey: 'vSourceLinks', relPath: 'js/milestone_source_links.js' },
+  { attr: 'data-v-quotes', datasetKey: 'vQuotes', relPath: 'js/milestone_quotes.js' },
   { attr: 'data-v-person', datasetKey: 'vPerson', relPath: 'js/atlas_person.js' },
+  { attr: 'data-v-person-media', datasetKey: 'vPersonMedia', relPath: 'js/person_media.js' },
   { attr: 'data-v-genealogy', datasetKey: 'vGenealogy', relPath: 'js/atlas_genealogy.js' },
   { attr: 'data-v-feedback', datasetKey: 'vFeedback', relPath: 'js/atlas_feedback.js' },
 ];

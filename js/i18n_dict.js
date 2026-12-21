@@ -17,7 +17,7 @@ window.EN_LOCALE = {
     "hint": "Scroll to zoom · Drag to pan · Click city or double-click to trace history · ← → jump events (Shift+← → ±10 yrs) · Space play",
     "capital_k": "Capital",
     "events_h": "Key Events",
-    "caveat": "Historical boundaries are schematic approximations, not exact surveys. Terrain shading from SRTM and GMTED2010 public elevation data.",
+    "caveat": "Historical boundaries are schematic approximations, not exact surveys. Terrain shading from SRTM and GMTED2010 public elevation data. Unofficial teaching derivative of DeanChensj/jiangshan-map.",
     "year_unit": "yr",
     "trace_kicker": "Place Genealogy · Historical Prefecture Evolution",
     "belongs_to": "Realm: ",

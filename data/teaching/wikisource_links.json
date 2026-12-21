@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-12-21T06:11:25Z",
+  "source": "zh.wikisource.org allpages API",
+  "chapters_requested": 240,
+  "chapters_matched": 239,
+  "works": {
+    "资治通鉴": {
+      "wikisource": "https://zh.wikisource.org/wiki/資治通鑑",
+      "chapters_requested": 109,
+      "matched": 109,
+      "missing": []
+    },
+    "史记": {
+      "wikisource": "https://zh.wikisource.org/wiki/史記",
+      "chapters_requested": 31,
+      "matched": 31,
+      "missing": []
+    },
+    "旧唐书": {
+      "wikisource": "https://zh.wikisource.org/wiki/舊唐書",
+      "chapters_requested": 24,
+      "matched": 24,
+      "missing": []
+    },
+    "晋书": {
+      "wikisource": "https://zh.wikisource.org/wiki/晉書",
+      "chapters_requested": 21,
+      "matched": 21,
+      "missing": []
+    },
+    "三国志": {
+      "wikisource": "https://zh.wikisource.org/wiki/三國志",
+      "chapters_requested": 17,
+      "matched": 17,
+      "missing": []
+    },
+    "汉书": {
+      "wikisource": "https://zh.wikisource.org/wiki/漢書",
+      "chapters_requested": 7,
+      "matched": 7,
+      "missing": []
+    },
+    "明史": {
+      "wikisource": "https://zh.wikisource.org/wiki/明史",
+      "chapters_requested": 6,
+      "matched": 6,
+      "missing": []
+    },
+    "新唐书": {
+      "wikisource": "https://zh.wikisource.org/wiki/新唐書",
+      "chapters_requested": 5,
+      "matched": 5,
+      "missing": []
+    },
+    "清史稿": {
+      "wikisource": "https://zh.wikisource.org/wiki/清史稿",
+      "chapters_requested": 4,
+      "matched": 4,
+      "missing": []
+    },
+    "隋书": {
+      "wikisource": "https://zh.wikisource.org/wiki/隋書",
+      "chapters_requested": 3,
+      "matched": 3,
+      "missing": []
+    },
+    "通典": {
+      "wikisource": "https://zh.wikisource.org/wiki/通典",
+      "chapters_requested": 3,
+      "matched": 3,
+      "missing": []
+    },
+    "后汉书": {
+      "wikisource": "https://zh.wikisource.org/wiki/後漢書",
+      "chapters_requested": 2,
+      "matched": 2,
+      "missing": []
+    },
+    "全唐文": {
+      "wikisource": "https://zh.wikisource.org/wiki/全唐文",
+      "chapters_requested": 2,
+      "matched": 2,
+      "missing": []
+    },
+    "大唐大慈恩寺三藏法师传": {
+      "wikisource": "https://zh.wikisource.org/wiki/大唐大慈恩寺三藏法師傳",
+      "chapters_requested": 1,
+      "matched": 1,
+      "missing": []
+    },
+    "宋史": {
+      "wikisource": "https://zh.wikisource.org/wiki/宋史",
+      "chapters_requested": 1,
+      "matched": 1,
+      "missing": []
+    },
+    "唐会要": {
+      "wikisource": "https://zh.wikisource.org/wiki/唐會要",
+      "chapters_requested": 1,
+      "matched": 1,
+      "missing": []
+    },
+    "法书要录": {
+      "wikisource": "https://zh.wikisource.org/wiki/法書要錄",
+      "chapters_requested": 1,
+      "matched": 1,
+      "missing": []
+    },
+    "唐摭言": {
+      "wikisource": "https://zh.wikisource.org/wiki/唐摭言",
+      "chapters_requested": 1,
+      "matched": 1,
+      "missing": []
+    },
+    "唐大和上东征传": {
+      "wikisource": "https://zh.wikisource.org/wiki/唐大和上東征傳",
+      "chapters_requested": 1,
+      "matched": 0,
+      "missing": [
+        ""
+      ]
+    }
+  }
+}

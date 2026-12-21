@@ -31,4 +31,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://deanchen.me/jiangshan-map/sitemap.xml
+Sitemap: https://mzatun.github.io/jiangshan-atlas/sitemap.xml

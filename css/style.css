@@ -7118,3 +7118,149 @@ html[lang="en"] .mp-lore-lbl {
     padding: 9px 14px;
   }
 }
+
+
+/* ===== 教学衍生版：史料核验外链、人物参考图与原文摘录 ===== */
+#milestone-list .ev-src a.ev-src-title-link,
+#milestone-list .ev-src a.ev-src-ch-link {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(93, 85, 76, 0.55);
+}
+#milestone-list .ev-src a.ev-src-title-link:hover,
+#milestone-list .ev-src a.ev-src-ch-link:hover {
+  color: var(--vermilion);
+  border-bottom-color: var(--vermilion);
+}
+
+#milestone-list .ev-quote {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  padding: 6px 8px 6px 10px;
+  border-left: 2px solid var(--amber-gold);
+  background: rgba(198, 149, 43, 0.07);
+  border-radius: 0 6px 6px 0;
+  font-family: var(--serif-stack);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+#milestone-list .ev-quote-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 2px;
+  font-family: var(--sans-stack);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+#milestone-list .ev-quote-tag {
+  color: #8a5a12;
+  border: 1px solid rgba(198, 149, 43, 0.55);
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 1.6;
+}
+#milestone-list .ev-quote-src {
+  color: var(--text-muted);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(93, 85, 76, 0.55);
+}
+#milestone-list .ev-quote-src:hover {
+  color: var(--vermilion);
+  border-bottom-color: var(--vermilion);
+}
+#milestone-list .ev-quote-text {
+  display: block;
+}
+#milestone-list .ev-quote-note {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* 人物 / 事件卡片：外链参考图与史料检索 */
+#genealogy-lore .person-media {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--hairline);
+}
+#genealogy-lore .person-media.no-figure {
+  display: block;
+}
+.person-media-figure {
+  flex: 0 0 auto;
+  width: 78px;
+}
+.person-media-thumb {
+  display: block;
+  width: 78px;
+  max-height: 108px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.45);
+}
+.person-media-caption {
+  margin-top: 3px;
+  font-family: var(--sans-stack);
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.person-media-caption a {
+  color: inherit;
+  text-decoration: underline dotted;
+}
+.person-media-caption a:hover {
+  color: var(--vermilion);
+}
+.person-media-aside {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.person-media-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 5px;
+}
+.person-media-links a.person-ext-link {
+  display: inline-block;
+  padding: 1px 7px;
+  font-family: var(--sans-stack);
+  font-size: 10.5px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.person-media-links a.person-ext-link:hover {
+  color: var(--vermilion);
+  border-color: var(--vermilion);
+  background: rgba(255, 255, 255, 0.75);
+}
+.person-media-note {
+  margin-top: 4px;
+  font-family: var(--sans-stack);
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  opacity: 0.9;
+}
+@media (max-width: 640px) {
+  .person-media-figure {
+    width: 64px;
+  }
+  .person-media-thumb {
+    width: 64px;
+    max-height: 88px;
+  }
+}

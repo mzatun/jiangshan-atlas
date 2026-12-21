@@ -1,0 +1,83 @@
+江山时序 · 教学衍生版（Jiangshan Atlas — Teaching Edition）
+非官方衍生项目声明 / NOTICE
+最近更新：2026-12-21
+
+一、衍生关系
+------------
+本仓库 https://github.com/mzatun/jiangshan-atlas （GitHub Pages：https://mzatun.github.io/jiangshan-atlas/ ）
+是基于 DeanChensj/jiangshan-map（https://github.com/DeanChensj/jiangshan-map ，GPL-3.0）的
+非官方教学衍生版，由嘉应学院地理信息科学专业钟广锐（GitHub: mzatun）维护。
+上游官方站点为 https://deanchen.me/jiangshan-map/ 。本仓库不是官方站点，不代表上游作者。
+上游作者的项目说明文章：https://deanchen.me/history/atlas/2026/10/25/jiangshan-map-story.html
+
+本仓库保留上游代码与数据的可见署名及上游仓库链接；上游 README、LICENSE 与数据文件原样保留。
+
+二、教学衍生版新增与修改
+------------------------
+新增（运行时数据，位于 js/）：
+- js/milestone_source_links.js   史源卷次 → 中文维基文库卷页映射（19 部书、239/240 卷次）
+- js/milestone_quotes.js         27 条重点事件原文节引（逐条对照维基文库卷页核验）
+- js/person_media.js             146 条人物/史事外链画像（维基百科条目 + Wikimedia Commons 缩略图署名/许可）
+新增（源数据与审计，data/，不随 Pages 部署）：
+- data/teaching/wikisource_links.json
+- data/teaching/milestone_quotes.json
+- data/media/person_media_source.json
+- data/media/person_media_stats.json
+新增页面与文档：
+- cite.html                      学术引用、数据来源、许可与边界说明
+- NOTICE                        本文件
+新增构建脚本：
+- scripts/build_quotes_js.js     校验并生成 js/milestone_quotes.js
+- scripts/build_person_media.js  生成 js/person_media.js
+- scripts/build_source_links.js  卷次链接抓取脚本（审计结果见 data/teaching/wikisource_links.json）
+修改：
+- 站点 URL 由 https://deanchen.me/jiangshan-map 改为 https://mzatun.github.io/jiangshan-atlas
+  （保留指向上游仓库与上游作者说明页的链接）
+- js/app.js：史源书名/卷次可点击跳转维基文库；重点事件渲染原文摘录；新增当前快照导出 GeoJSON
+  与当朝大事史源表导出 CSV；页内「更多」菜单与免责声明标明非官方教学衍生版
+- js/atlas_person.js：人物/史事卡片渲染外链画像（参考图 + 百科/文库/CTEXT 检索）与图片性质声明
+- js/atlas_feedback.js / js/atlas_quiz.js / js/quiz_poster.js / js/i18n_dict.js / css/style.css /
+  index.html / sitemap.xml / robots.txt / llms.txt / scripts/topics/* 等：域名解耦、入口与样式调整
+- 关闭上游统计上报端点与反馈后端（js/atlas_track.js 新域名不命中旧统计域；feedback DEFAULT_API 置空）
+
+三、许可
+--------
+1. 代码与项目自行整理的数据：GPL-3.0（见 LICENSE）。
+2. 上游地图数据来源（沿用 README_ZH.md「数据来源与授权」）：
+   - 政权疆域：以 aourednik/historical-basemaps（GPL-3.0）为起点，此后依据史籍手工重绘
+   - 一级政区：依据史籍手工绘制
+   - 郡/州/府级边界：源自 CHGIS V6 与 Robert M. Hartwell China Historical GIS，简化至 0.01° 并手工调整
+     【重要】该图层不适用 GPL-3.0，仅限学术、非商业用途，不得再分发；请勿转载该图层（含截图/导出文件）。
+     引用格式：CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and
+     the Center for Historical Geographical Studies at Fudan University, 2016.
+   - 现代省界：DataV GeoAtlas（以其条款为准）
+   - 地形晕渲：基于 AWS Terrain Tiles（SRTM/GMTED2010/ETOPO1，公有领域）
+   - 古琴录音：Wikimedia Commons，公有领域
+3. 教学版新增：
+   - 原文摘录节引自中文维基文库各书卷页（页面文本许可为 CC BY-SA 4.0 或公有领域，以各页面标注为准），
+     保留繁体原文，节引处以「……」标注，仅用于教学核验与引用。
+   - 人物/史事参考图仅以缩略图外链形式引用 Wikimedia Commons / 维基百科页面图，不入库原图；
+     每图在页面标注作者、许可与文件页链接。图片多为后世绘像、塑像照片或历史影像，并非同时代写实肖像。
+     许可分布（138/146 条有图）：Public domain 110、CC BY-SA 4.0 11、CC BY-SA 3.0 8、CC0 5、
+     CC BY 2.5 1、CC BY 3.0 1、CC BY 4.0 1、Attribution 1。
+   - 人物/史事外链（维基百科、维基文库检索、CTEXT）仅作导航，不复制其正文。
+
+四、边界与数据不确定性
+----------------------
+历史疆域与政区边界为示意性近似，用于直观呈现大致管辖范围，非测绘成果，不得作为精确或权威边界
+依据引用，不得用于现实领土主张或法定边界认定。详见 cite.html 第 06 节。
+
+五、引用
+--------
+钟广锐. 江山时序：教学衍生版[EB/OL]. (2026-12)[2026-12-21]. https://mzatun.github.io/jiangshan-atlas/.
+基于：DeanChensj. 江山时序 Jiangshan Atlas[EB/OL]. https://github.com/DeanChensj/jiangshan-map.
+更多格式（BibTeX 等）与来源明细见 cite.html。
+
+六、纠错与联系
+--------------
+本衍生版勘误：https://github.com/mzatun/jiangshan-atlas/issues
+上游数据勘误：https://github.com/DeanChensj/jiangshan-map/issues
+如认为某项内容使用不当，请通过 Issue 联系，将及时核实、更正或删除。
+
+版权：Copyright © 2026 DeanChensj（上游）；教学衍生版新增内容 © 2026 mzatun。
+除文中注明例外（尤其 CHGIS 郡州府边界），采用 GPL-3.0。

@@ -1,5 +1,10 @@
 # 江山时序 · Chronicles of the Realm
 
+> **非官方教学衍生版说明（2026-12）**
+> 本仓库是基于 [DeanChensj/jiangshan-map](https://github.com/DeanChensj/jiangshan-map)（GPL-3.0）的**非官方教学衍生版**，由嘉应学院地理信息科学专业钟广锐（[mzatun](https://github.com/mzatun)）维护，在线站点：<https://mzatun.github.io/jiangshan-atlas/>。
+> 教学版新增：史源卷次可点击核验（中文维基文库）、重点事件原文节引、人物/史事外链画像（Wikimedia Commons 缩略图，逐图署名与许可）、学术引用页 [`cite.html`](cite.html)、当前快照导出 GeoJSON/CSV；已关闭上游统计上报与反馈后端。
+> 上游官方站点仍为 <https://deanchen.me/jiangshan-map/>；本项目不代表上游作者。完整来源、许可与引用格式见 [`cite.html`](cite.html) 与 [`NOTICE`](NOTICE)。下文为上游原版 README，保留其官方链接与说明。
+
 <p align="left">
   <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="README_ZH_HANT.md">繁體中文</a> · <a href="README_JA.md">日本語</a>
 </p>

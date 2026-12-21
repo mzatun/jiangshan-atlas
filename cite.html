@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学术引用与数据来源 · 江山时序（教学衍生版）</title>
+<meta name="description" content="江山时序教学衍生版的引用方式、史料来源、数据许可与边界说明。基于 DeanChensj/jiangshan-map 的非官方教学衍生版。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  :root {
+    --bg-parchment: #f3eee4;
+    --text-main: #2b2622;
+    --text-secondary: #5d554c;
+    --text-muted: #8d847a;
+    --vermilion: #b5452f;
+    --amber-gold: #c6952b;
+    --hairline: rgba(93, 85, 76, 0.22);
+    --serif-stack: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+    --sans-stack: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(198, 149, 43, 0.10), transparent 42%),
+      radial-gradient(circle at 88% 92%, rgba(181, 69, 47, 0.07), transparent 45%),
+      var(--bg-parchment);
+    color: var(--text-main);
+    font-family: var(--serif-stack);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  .cite-wrap { max-width: 980px; margin: 0 auto; padding: 32px 22px 72px; }
+  .cite-top {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    font-family: var(--sans-stack); font-size: 13px; margin-bottom: 28px;
+  }
+  .cite-top a { color: var(--text-secondary); text-decoration: none; border-bottom: 1px dotted var(--text-muted); }
+  .cite-top a:hover { color: var(--vermilion); border-bottom-color: var(--vermilion); }
+  .cite-top .links { display: flex; flex-wrap: wrap; gap: 14px; }
+  .cite-hero { border-bottom: 1px solid var(--hairline); padding-bottom: 18px; margin-bottom: 26px; }
+  .cite-eyebrow {
+    font-family: var(--sans-stack); font-size: 12px; letter-spacing: 0.14em;
+    color: var(--vermilion); text-transform: uppercase; margin: 0 0 6px;
+  }
+  h1 { font-size: 30px; line-height: 1.3; margin: 0 0 8px; font-weight: 700; letter-spacing: 0.01em; }
+  .cite-sub { color: var(--text-secondary); font-size: 15px; margin: 0; }
+  h2 {
+    font-size: 20px; margin: 38px 0 12px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--hairline); letter-spacing: 0.01em;
+  }
+  h2 .num { color: var(--vermilion); font-family: var(--sans-stack); font-size: 14px; margin-right: 8px; }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 0 0 10px; font-size: 15px; }
+  a { color: var(--vermilion); }
+  code, pre {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 12.5px;
+  }
+  code { background: rgba(43, 38, 34, 0.06); padding: 1px 5px; border-radius: 4px; }
+  pre {
+    background: rgba(255, 252, 245, 0.72); border: 1px solid var(--hairline);
+    border-radius: 8px; padding: 14px 16px; overflow-x: auto; line-height: 1.55;
+    color: var(--text-main); white-space: pre-wrap; word-break: break-word;
+  }
+  .cite-card {
+    background: rgba(255, 252, 245, 0.66); border: 1px solid var(--hairline);
+    border-radius: 12px; padding: 16px 18px; margin: 14px 0 18px;
+    box-shadow: 0 1px 0 rgba(43, 38, 34, 0.03);
+  }
+  .cite-card.warn { border-left: 3px solid var(--vermilion); }
+  .cite-card.gold { border-left: 3px solid var(--amber-gold); }
+  .cite-note { font-family: var(--sans-stack); font-size: 12.5px; color: var(--text-muted); }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--hairline); }
+  th { font-family: var(--sans-stack); font-size: 12.5px; font-weight: 600; color: var(--text-secondary); background: rgba(198, 149, 43, 0.07); }
+  td a { word-break: break-all; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 12px 0 18px; }
+  .stat {
+    background: rgba(255, 252, 245, 0.7); border: 1px solid var(--hairline); border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .stat b { display: block; font-size: 22px; color: var(--text-main); font-family: var(--sans-stack); line-height: 1.3; }
+  .stat span { font-family: var(--sans-stack); font-size: 12px; color: var(--text-muted); }
+  .cov-list { font-family: var(--sans-stack); font-size: 12.5px; color: var(--text-secondary); line-height: 2; }
+  .cov-list span { display: inline-block; margin-right: 6px; padding: 2px 8px; border: 1px solid var(--hairline); border-radius: 999px; white-space: nowrap; }
+  .cov-list span.zero { color: var(--vermilion); border-color: rgba(181, 69, 47, 0.4); }
+  .quote-table td.q { font-size: 14px; line-height: 1.7; }
+  .quote-table td.meta { font-family: var(--sans-stack); font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .quote-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+  .quote-tools input {
+    flex: 1 1 220px; max-width: 320px; padding: 6px 10px; font-size: 13px;
+    border: 1px solid var(--hairline); border-radius: 8px; background: rgba(255, 252, 245, 0.9);
+    color: var(--text-main); font-family: var(--sans-stack);
+  }
+  footer.cite-foot { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--hairline); font-family: var(--sans-stack); font-size: 12.5px; color: var(--text-muted); }
+  footer.cite-foot a { color: var(--text-secondary); }
+  @media (max-width: 640px) {
+    .cite-wrap { padding: 20px 14px 56px; }
+    h1 { font-size: 24px; }
+    table { font-size: 13px; }
+    th, td { padding: 6px 7px; }
+    .quote-table td.meta { white-space: normal; }
+  }
+  @media print {
+    body { background: #fff; }
+    .cite-top, .quote-tools { display: none; }
+    .cite-card, .stat { box-shadow: none; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<div class="cite-wrap">
+  <nav class="cite-top" aria-label="页面导航">
+    <a href="index.html">← 返回江山时序地图</a>
+    <div class="links">
+      <a href="https://github.com/mzatun/jiangshan-atlas" target="_blank" rel="noopener noreferrer">衍生版仓库</a>
+      <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">上游原作</a>
+      <a href="https://github.com/mzatun/jiangshan-atlas/issues" target="_blank" rel="noopener noreferrer">提交勘误</a>
+    </div>
+  </nav>
+
+  <header class="cite-hero">
+    <p class="cite-eyebrow">Jiangshan Atlas · Teaching Edition</p>
+    <h1>学术引用与数据来源说明</h1>
+    <p class="cite-sub">江山时序（非官方教学衍生版）——用于故事地图与 GIS 时间数据库教学：每条大事可回溯史籍卷次，重点事件附核验后的原文节引，人物与史事附外链画像，当前快照可导出为 GeoJSON / CSV 供课堂复现。</p>
+  </header>
+
+  <section>
+    <h2><span class="num">01</span>版本与衍生关系</h2>
+    <div class="cite-card">
+      <p>本站是 <strong>基于开源项目「江山时序 Jiangshan Atlas」的非官方教学衍生版</strong>，由嘉应学院地理信息科学专业钟广锐（GitHub：<a href="https://github.com/mzatun" target="_blank" rel="noopener noreferrer">mzatun</a>）维护，部署于 <a href="https://mzatun.github.io/jiangshan-atlas/" target="_blank" rel="noopener noreferrer">https://mzatun.github.io/jiangshan-atlas/</a>。</p>
+      <ul>
+        <li>上游原作：<a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">DeanChensj/jiangshan-map</a>（GPL-3.0），官方站点与作者说明见<a href="https://deanchen.me/jiangshan-map/" target="_blank" rel="noopener noreferrer">deanchen.me/jiangshan-map</a>。</li>
+        <li>上游作者所作项目说明：<a href="https://deanchen.me/history/atlas/2026/10/25/jiangshan-map-story.html" target="_blank" rel="noopener noreferrer">《江山时序》项目记</a>。</li>
+        <li>本站不是官方站点，也不代表上游作者观点；地图骨架、朝代数据、界面与交互逻辑沿用上游，教学版仅新增史料核验层、外链画像与导出功能，并关闭了上游统计上报与反馈后端。</li>
+        <li>上游要求的可见链接、署名与「第三方衍生项目」声明均保留在页面菜单、页脚与本文档中。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span>如何引用</h2>
+    <h3>引用本教学衍生版（GB/T 7714）</h3>
+    <pre>钟广锐. 江山时序：教学衍生版[EB/OL]. (2026-12)[2026-12-21].
+https://mzatun.github.io/jiangshan-atlas/.
+基于：DeanChensj. 江山时序 Jiangshan Atlas[EB/OL].
+https://github.com/DeanChensj/jiangshan-map.</pre>
+    <h3>引用本教学衍生版（BibTeX）</h3>
+    <pre>@misc{jiangshan-atlas-teaching-2026,
+  author       = {钟广锐 and DeanChensj},
+  title        = {江山时序：教学衍生版（Jiangshan Atlas Teaching Edition）},
+  year         = {2026},
+  howpublished = {\url{https://mzatun.github.io/jiangshan-atlas/}},
+  note         = {基于 DeanChensj/jiangshan-map（GPL-3.0）的非官方教学衍生版。访问日期：2026-12-21}
+}</pre>
+    <h3>引用上游原作</h3>
+    <pre>DeanChensj. 江山时序 Jiangshan Atlas[EB/OL]. (2026).
+https://github.com/DeanChensj/jiangshan-map.</pre>
+    <p class="cite-note">课程讲义或论文中若使用本站地图截图、史源出处或原文摘录，请同时注明本衍生版、上游原作与下文对应的原始数据来源（尤其涉及 CHGIS 郡州府图层时）。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span>数据来源与授权</h2>
+    <p>代码与项目自行整理的数据采用 <strong>GPL-3.0</strong>；唯一例外是源自 CHGIS 的郡 / 州 / 府级边界，仍受 CHGIS 原始条款约束（见第 06 节）。表格沿用上游 <code>README_ZH.md</code> 的授权说明。</p>
+    <table>
+      <thead><tr><th style="width:27%">图层 / 内容</th><th>来源</th><th style="width:26%">授权</th></tr></thead>
+      <tbody>
+        <tr><td>代码（页面、脚本、CLI、MCP 服务）</td><td>江山时序项目（上游及本衍生版）</td><td>GPL-3.0</td></tr>
+        <tr><td>政权疆域轮廓（<code>polity</code>）</td><td>以 <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener noreferrer">aourednik/historical-basemaps</a>（GPL-3.0）为起点，此后依据史籍手工重绘</td><td>GPL-3.0</td></tr>
+        <tr><td>一级政区（<code>region</code>：刺史部 / 道 / 路 / 省等）</td><td>依据史籍手工绘制；早期版本的原始来源未记录</td><td>GPL-3.0</td></tr>
+        <tr><td><strong>郡 / 州 / 府级边界</strong>（<code>prefecture</code>，含战国与秦的郡）</td><td>源自 <strong>CHGIS V6</strong> 与 <strong>Robert M. Hartwell China Historical GIS</strong>，简化至 0.01° 并经手工调整</td><td><strong>不适用 GPL-3.0</strong>：仅限学术、非商业用途，不得再分发</td></tr>
+        <tr><td>古地名、重大事件、行迹路线、人物年谱、地名沿革</td><td>江山时序项目依据史籍整理</td><td>GPL-3.0</td></tr>
+        <tr><td>现代省界</td><td>DataV GeoAtlas（阿里云）</td><td>以 DataV GeoAtlas 条款为准</td></tr>
+        <tr><td>河流、湖泊、周边国家</td><td>公有领域数据</td><td>公有领域</td></tr>
+        <tr><td>地形晕渲</td><td>由 <code>scripts/build_terrain_tiles.py</code> 基于 AWS Terrain Tiles（公有领域的 SRTM、GMTED2010、ETOPO1）渲染</td><td>GPL-3.0（图片）</td></tr>
+        <tr><td>古琴录音</td><td>Wikimedia Commons（《流水》《平沙落雁》《阳关三叠》《醉渔唱晚》《酒狂》）</td><td>公有领域</td></tr>
+      </tbody>
+    </table>
+    <p class="cite-note">参考资料（非数据来源）：边界依据史籍并参照谭其骧主编《中国历史地图集》核对；本仓库不包含该图集的任何图像或数据。</p>
+
+    <h3>教学衍生版新增的史料层</h3>
+    <table>
+      <thead><tr><th style="width:27%">内容</th><th>来源与做法</th><th style="width:26%">运行文件 / 许可</th></tr></thead>
+      <tbody>
+        <tr><td>史源卷次链接索引</td><td>把站内 <code>js/milestone_sources.js</code> 的 19 部史籍、240 条卷次请求与中文维基文库子页面对应（239 条匹配；《唐大和上东征传》维基文库无分卷页），逐条生成卷页链接供点击核验</td><td><code>js/milestone_source_links.js</code>；审计见 <code>data/teaching/wikisource_links.json</code>；GPL-3.0</td></tr>
+        <tr><td>重点事件原文摘录</td><td>27 条，逐条对照中文维基文库各书卷页抽取并人工审校；保留繁体原文，节引处以「……」标注并在条目内说明；个别条目节去古籍注文或仅取会计数，均在该条注明</td><td><code>js/milestone_quotes.js</code>；源数据 <code>data/teaching/milestone_quotes.json</code>；维基文库页面文本为 CC BY-SA 4.0 / 公有领域（按页面）</td></tr>
+        <tr><td>人物与事件外链画像</td><td>146 条档案（138 位人物、7 件史事、1 件器物），含中文维基百科条目链接、维基文库与「中国哲学书电子化计划」检索入口；参考图取自 Wikimedia Commons / 维基百科页面图，仅外链缩略图，不入库原图</td><td><code>js/person_media.js</code>；源数据 <code>data/media/person_media_source.json</code>；图片许可见下</td></tr>
+        <tr><td>当前快照导出</td><td>在「更多」菜单导出当前年份政权 / 一级政区 / 郡州府要素为 GeoJSON，或导出当朝大事史源表为 CSV（含经度、纬度、史源与链接），文件内嵌来源与免责说明</td><td>前端生成，无服务端</td></tr>
+      </tbody>
+    </table>
+
+    <h3>外链参考图的许可分布（146 条档案中 138 条有图）</h3>
+    <div class="stat-grid">
+      <div class="stat"><b>146</b><span>档案条目（均有维基百科条目）</span></div>
+      <div class="stat"><b>138</b><span>有外链参考图（131 人 / 6 史事 / 1 器物）</span></div>
+      <div class="stat"><b>110</b><span>Public domain</span></div>
+      <div class="stat"><b>22</b><span>CC BY / CC BY-SA 各版本（明细见下）</span></div>
+      <div class="stat"><b>5</b><span>CC0</span></div>
+      <div class="stat"><b>1</b><span>Wikimedia Attribution</span></div>
+    </div>
+    <p class="cite-note">许可明细：Public domain 110、CC BY-SA 4.0 11、CC BY-SA 3.0 8、CC0 5、CC BY 2.5 1、CC BY 3.0 1、CC BY 4.0 1、Attribution 1。每张人物卡图中均标注作者、许可与 Wikimedia Commons 文件页链接，可点击核验。缺图 8 条：蒙恬、卫青、陆逊、陈胜、桓温、李斯、郦道元、靖康之变（维基数据无可用页面图）。</p>
+    <div class="cite-card warn">
+      <p><strong>图片性质声明：</strong>人物卡所配图片多为后世绘像、塑像照片或近代历史影像，并非同时代写实肖像；史事卡片图片为后世绘制的形势图或复原图，仅作空间背景参考，不作为史料证据使用。</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><b>239 / 240</b><span>史源卷次完成维基文库匹配</span></div>
+      <div class="stat"><b>184 / 549</b><span>重大事件条目附有史源出处（33.5%）</span></div>
+      <div class="stat"><b>27</b><span>重点事件附核验原文摘录</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span>史料核验方法与阅读提示</h2>
+    <div class="cite-card gold">
+      <ul>
+        <li><strong>史源行：</strong>大事列表中被选中的条目下方显示「据《书名》卷次」，书名与卷次均可点击，跳转中文维基文库对应卷页核对原文；无链接时以纯文本显示。</li>
+        <li><strong>原文摘录：</strong>摘录保留维基文库录入的繁体字与异体字（如「阬」「蓺」「恆羅斯」），不做强行简繁转换，以便与卷页逐字对读；省略号「……」表示删节，条目注解说明删节或注文处理。</li>
+        <li><strong>史源≠唯一史料：</strong>同一事件常散见多部史籍，本站仅展示上游整理的 1–3 种出处；史源缺失不代表事件无据，只表示尚未完成出处整理。</li>
+        <li><strong>人物画像：</strong>人物 / 史事卡片下方提供维基百科条目、维基文库全文检索与（非器物类）中国哲学书电子化计划检索外链，方便课堂上从「地点—事件—人物」继续追索原始文献。</li>
+        <li><strong>导出核验：</strong>导出 CSV 的「史源」「史源链接」列与页面一致；导出 GeoJSON 的 <code>metadata</code> 字段包含数据来源、上游地址、边界声明、许可提示与引用格式。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span>覆盖度与已知缺口</h2>
+    <p>依据仓库自带审计脚本 <code>node scripts/audit_sources.js</code>（2026-12-21）的统计，全部历史记录共 1541 条，其中 486 条已附至少一条史籍出处（31.5%）：</p>
+    <table>
+      <thead><tr><th>记录类型</th><th>已附出处 / 总数</th><th>覆盖率</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>重大事件（milestone）</td><td>184 / 549</td><td>33.5%</td><td>各朝编年大事，列表选中条目下方显示史源行与原文摘录</td></tr>
+        <tr><td>地标事件（event）</td><td>247 / 771</td><td>32.0%</td><td>古城、关隘、名胜、古战场条目关联的史事</td></tr>
+        <tr><td>行迹路线（journey）</td><td>30 / 75</td><td>40.0%</td><td>古人行迹停靠年份</td></tr>
+        <tr><td>人物年谱（person）</td><td>25 / 146</td><td>17.1%</td><td>人物档案出处</td></tr>
+      </tbody>
+    </table>
+    <p class="cite-note">按朝代汇总（含上述四类记录，非仅大事）：五代 0/49、元 0/54，尚无任何出处；北宋 5/117、南宋 4/99、清 7/134、东汉 7/100、西汉 13/109、民国 7/45 也偏低。五代、南宋、元及近现代各朝是后续校补重点。已附出处的大事中 27 条进一步给出原文节引，其余仅给卷次链接。</p>
+    <p>其他已知缺口：① 原文摘录仅覆盖 27 个高辨识度事件，其余已附史源的大事只给卷次链接；② 人物档案 8 条无外链图；③ 《唐大和上东征传》在维基文库无分卷子页，故该条卷次回退到作品主页；④ 人物 / 史事画像的参考图与百科链接依赖维基媒体项目，境内网络访问可能不稳定，故同时保留维基文库与 CTEXT 检索入口。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span>边界不确定性与使用限制</h2>
+    <div class="cite-card warn">
+      <p><strong>CHGIS 条款：</strong>源自 CHGIS 的郡 / 州 / 府级边界不适用 GPL-3.0，仅用于本站非商业的学术与科普展示，请勿从本站或仓库转载、再分发该图层（含仅含该图层的截图、导出文件）；如需该数据，请从 CHGIS 官方渠道（Harvard Dataverse）按其条款获取。原样引用格式：</p>
+      <pre>CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University
+and the Center for Historical Geographical Studies at Fudan University, 2016.</pre>
+      <p>上游导出脚本 <code>scripts/export_geojson.js</code> 默认不导出该图层；本站前端「导出当前快照 GeoJSON」同样可能包含当前视图中已加载的郡州府要素，课堂分发演示截图或导出文件时请自行删除郡州府要素或仅作非商业学术使用。</p>
+    </div>
+    <ul>
+      <li><strong>历史边界为示意性近似：</strong>各时期疆域与政区边界用于直观呈现大致管辖范围，非测绘成果，不得作为精确或权威边界依据引用，更不能用于现实领土主张或法定边界认定。</li>
+      <li><strong>时间切片：</strong>地图按年份选择快照，快照覆盖区间有限，早于或晚于区间时自动取最近阶段；重大事件年份为史籍纪年换算后的公元年份，公元前年份不带公元 0 年。</li>
+      <li><strong>古地名与今址：</strong>事件地点以古代地名为主，配以大致现代坐标，仅用于定位和追溯，不表示古今政区边界一致。</li>
+      <li><strong>原文摘录的定位：</strong>摘录为教学节引，不足以替代完整校勘本；正式研究请以中华书局点校本等权威整理本核对，并回查本站给出的维基文库卷页。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">07</span>重点事件原文摘录目录</h2>
+    <div class="quote-tools">
+      <input id="quote-filter" type="search" placeholder="筛选：年份 / 书名 / 原文关键词，如 755、资治通鉴、祿山" aria-label="筛选原文摘录">
+      <span class="cite-note" id="quote-count">加载中…</span>
+    </div>
+    <table class="quote-table">
+      <thead><tr><th style="width:16%">朝代键 / 年份</th><th style="width:18%">史源与核验</th><th>原文节引</th></tr></thead>
+      <tbody id="quote-tbody"><tr><td colspan="3" class="cite-note">正在加载原文摘录数据…</td></tr></tbody>
+    </table>
+    <p class="cite-note">摘录数据由 <code>data/teaching/milestone_quotes.json</code> 经 <code>node scripts/build_quotes_js.js</code> 生成；每条均链接至维基文库卷页，可逐字核对。</p>
+  </section>
+
+  <section>
+    <h2><span class="num">08</span>复现、反馈与权利声明</h2>
+    <ul>
+      <li>复现史料层数据：<code>node scripts/build_quotes_js.js</code>（校验每条出处确属对应事件史源并生成 <code>js/milestone_quotes.js</code>）、<code>node scripts/build_person_media.js</code>（生成 <code>js/person_media.js</code>）。</li>
+      <li>纠错与建议：请在本衍生版 Issues 提交（<a href="https://github.com/mzatun/jiangshan-atlas/issues" target="_blank" rel="noopener noreferrer">mzatun/jiangshan-atlas/issues</a>），并尽可能附上卷次与影印本页码；涉及上游骨架与原始数据的问题也欢迎同步反馈至 <a href="https://github.com/DeanChensj/jiangshan-map/issues" target="_blank" rel="noopener noreferrer">上游仓库</a>。</li>
+      <li>若您是本仓库某项内容的权利人，认为使用不当，请通过上述 Issue 联系，我们将及时核实、更正或删除。</li>
+      <li>版权：Copyright © 2026 DeanChensj（上游）；教学衍生版新增内容 © 2026 mzatun，除文中注明的例外均采用 GPL-3.0。</li>
+    </ul>
+  </section>
+
+  <footer class="cite-foot">
+    <p>江山时序·教学衍生版 · 非官方站点 · 学术引用与数据来源说明（最近核对：2026-12-21） · <a href="index.html">返回地图</a> · <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">上游原作 DeanChensj/jiangshan-map</a></p>
+  </footer>
+</div>
+
+<script src="js/milestone_quotes.js"></script>
+<script>
+(function () {
+  var map = window.ATLAS_MILESTONE_QUOTES || {};
+  var keys = Object.keys(map);
+  var DYN = { zhanguo: '战国', qin: '秦', xihan: '西汉', donghan: '东汉', sanguo: '三国', xijin: '西晋', dongjin: '东晋', nanbei: '南北朝', sui: '隋', tang: '唐', wudai: '五代', beisong: '北宋', nansong: '南宋', yuan: '元', ming: '明', qing: '清', roc: '民国', prc: '当代' };
+  var tbody = document.getElementById('quote-tbody');
+  var countEl = document.getElementById('quote-count');
+  var filterEl = document.getElementById('quote-filter');
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var rows = keys.map(function (k) {
+    var q = map[k] || {};
+    var parts = k.split(':');
+    var dynKey = parts[0], year = parts.slice(1).join(':');
+    var label = (DYN[dynKey] || dynKey) + ' · ' + (Number(year) < 0 ? '公元前' + Math.abs(Number(year)) : year) + '年';
+    return { key: k, label: label, q: q };
+  }).sort(function (a, b) {
+    var ya = Number(a.key.split(':').slice(1).join(':'));
+    var yb = Number(b.key.split(':').slice(1).join(':'));
+    return ya - yb;
+  });
+  function render(filter) {
+    var f = (filter || '').trim().toLowerCase();
+    var shown = rows.filter(function (r) {
+      if (!f) return true;
+      var hay = (r.key + ' ' + r.label + ' ' + (r.q.src || '') + ' ' + (r.q.q || '') + ' ' + (r.q.note || '')).toLowerCase();
+      return hay.indexOf(f) >= 0;
+    });
+    countEl.textContent = '共 ' + rows.length + ' 条，当前显示 ' + shown.length + ' 条';
+    if (!shown.length) {
+      tbody.innerHTML = '<tr><td colspan="3" class="cite-note">没有匹配的摘录。</td></tr>';
+      return;
+    }
+    tbody.innerHTML = shown.map(function (r) {
+      var q = r.q;
+      var link = q.u ? '<a href="' + esc(q.u) + '" target="_blank" rel="noopener noreferrer">' + esc(q.src || '维基文库') + '</a>' : esc(q.src || '');
+      var note = q.note ? '<div class="cite-note">' + esc(q.note) + '</div>' : '';
+      return '<tr><td class="meta">' + esc(r.key) + '<br>' + esc(r.label) + '</td><td class="meta">' + link + note + '</td><td class="q">' + esc(q.q || '') + '</td></tr>';
+    }).join('');
+  }
+  if (filterEl) filterEl.addEventListener('input', function () { render(filterEl.value); });
+  render('');
+})();
+</script>
+</body>
+</html>

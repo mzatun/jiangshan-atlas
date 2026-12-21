@@ -185,7 +185,7 @@ function renderFooter(allDynasties, { showDynastyChips = false, lang = 'zh', map
         </a>
       </div>
       <footer class="page-footer">
-        <div>© 江山时序 · <a href="${homeHref}">deanchen.me/jiangshan-map</a> · 历史疆域与政区为示意性近似</div>
+        <div>© 江山时序 · <a href="${homeHref}">mzatun.github.io/jiangshan-atlas</a> · 历史疆域与政区为示意性近似</div>
         <div><a href="index.html">图志总览</a> · <a href="mailto:deancsj@gmail.com">勘误反馈</a></div>
       </footer>`;
 }
