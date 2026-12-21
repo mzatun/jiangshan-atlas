@@ -8,6 +8,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { injectAcademicExtras } = require('./ontology_extras_inject.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'ontology', 'zhonghua-world-tree-nebula.html');
@@ -17,6 +18,12 @@ const m = html.match(/<script id="tree-data" type="application\/json">([\s\S]*?)
 if (!m) throw new Error('tree-data script not found');
 const data = JSON.parse(m[1]);
 const nodes = data.nodes;
+// 模板的 nodenextInspector 以数组方式遍历 n.ev（勾选证据项）；生成器默认写入的是「 / 」分隔字符串，
+// 这里统一转为数组，避免点击节点后 renderInspector 在 n.ev.map 处抛错、侧栏打不开。
+for (const n of nodes) {
+  if (typeof n.ev === 'string') n.ev = n.ev.split(' / ').map(s => s.trim()).filter(Boolean);
+  if (!Array.isArray(n.ev)) n.ev = [];
+}
 const byIdx = Object.fromEntries(nodes.map(n => [n.idx, n]));
 const childrenOf = (idx) => nodes.filter(n => n.parent === idx).map(n => n.idx);
 
@@ -142,5 +149,10 @@ if (!html.includes('id="worldtree-boot"')) {
   html = html.replace('</body>', `${boot.replace('<script>', '<script id="worldtree-boot">')}</body>`);
 }
 
+// ---------- 注入学术挂接：站内深链、原文摘录、维基文库卷次、人物画像 ----------
+const KB = JSON.parse(fs.readFileSync(path.join(ROOT, 'ontology', 'zhonghua-civilization-kb.json'), 'utf8'));
+const injected = injectAcademicExtras(html, KB, 'nebula');
+html = injected.html;
+
 fs.writeFileSync(FILE, html, 'utf8');
-console.log(JSON.stringify({ file: path.relative(ROOT, FILE), bytes: Buffer.byteLength(html), leafOrder: leafOrder.length, replacements: changed.length }, null, 2));
+console.log(JSON.stringify({ file: path.relative(ROOT, FILE), bytes: Buffer.byteLength(html), leafOrder: leafOrder.length, replacements: changed.length, extrasNodes: injected.nodes }, null, 2));

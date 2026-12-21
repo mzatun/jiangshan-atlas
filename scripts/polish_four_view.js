@@ -5,6 +5,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { injectAcademicExtras } = require('./ontology_extras_inject.js');
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'ontology', 'zhonghua-civilization-four-view.html');
 let html = fs.readFileSync(FILE, 'utf8');
@@ -25,5 +26,9 @@ for (const [a, b] of COPY) {
 }
 const boot = '<script id="fourview-fit-boot">(function(){function fit(){try{var b=document.getElementById("tFitBtn");if(b)b.click();}catch(e){}}if(document.readyState==="complete"){setTimeout(fit,120);}else{window.addEventListener("load",function(){setTimeout(fit,120);});}setTimeout(fit,420);})();</script>';
 if (!html.includes('id="fourview-fit-boot"')) html = html.replace('</body>', boot + '</body>');
+// ---------- 注入学术挂接：站内深链、原文摘录、维基文库卷次、人物画像 ----------
+const KB = JSON.parse(fs.readFileSync(path.join(ROOT, 'ontology', 'zhonghua-civilization-kb.json'), 'utf8'));
+const injected = injectAcademicExtras(html, KB, 'fourview');
+html = injected.html;
 fs.writeFileSync(FILE, html, 'utf8');
-console.log(JSON.stringify({ file: path.relative(ROOT, FILE), bytes: Buffer.byteLength(html), replacements: replaced }, null, 2));
+console.log(JSON.stringify({ file: path.relative(ROOT, FILE), bytes: Buffer.byteLength(html), replacements: replaced, extrasNodes: injected.nodes }, null, 2));

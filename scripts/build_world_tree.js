@@ -12,12 +12,17 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'ontology');
 const ctx = { window: {} };
 vm.createContext(ctx);
-for (const f of ['js/lore_core.js', 'js/lore_detail.js', 'js/map_data.js', 'js/atlas_snapshots.js']) {
+for (const f of ['js/lore_core.js', 'js/lore_detail.js', 'js/map_data.js', 'js/atlas_snapshots.js', 'js/milestone_sources.js', 'js/milestone_quotes.js', 'js/milestone_source_links.js', 'js/person_media.js']) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
 }
 const W = ctx.window;
 const DYNASTIES = Object.fromEntries(W.DYNASTY_DATA.map(d => [d.key, d]));
 const PROFILES = W.ATLAS_LORE_DATA.PERSON_PROFILES;
+const JOURNEYS = W.ATLAS_LORE_DATA.HISTORICAL_JOURNEYS;
+const QUOTES = W.ATLAS_MILESTONE_QUOTES || {};
+const SOURCES = W.ATLAS_MILESTONE_SOURCES || {};
+const SOURCE_LINKS = W.ATLAS_SOURCE_LINKS || {};
+const PERSON_MEDIA = W.ATLAS_PERSON_MEDIA || {};
 
 const DIMS = {
   polity:   { id: 'polity',   name: '政治与疆域', color: '#C0533E' },
@@ -362,6 +367,160 @@ for (const [id, dk, label, dim, ev, time, def, keyPoints, examples, refs] of L4)
   });
 }
 
+// ---------- 学术增强：站内地图深链 + 原文摘录 / 维基文库卷次 / 人物画像挂接 ----------
+function startYearOf(time) {
+  if (!time) return null;
+  const m = String(time).match(/前\s*(\d+)|(\d{3,4})/);
+  if (!m) return null;
+  return m[1] !== undefined ? -Number(m[1]) : Number(m[2]);
+}
+function fmtYear(y) {
+  if (y === null || y === undefined || Number.isNaN(Number(y))) return '';
+  return Number(y) < 0 ? `前${Math.abs(Number(y))}年` : `${Number(y)}年`;
+}
+function wikiUrl(title) {
+  return 'https://zh.wikisource.org/wiki/' + title.split('/').map(encodeURIComponent).join('/');
+}
+function dedupeBy(list, keyFn) {
+  const seen = new Set();
+  const out = [];
+  for (const item of list) {
+    const k = keyFn(item);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(item);
+  }
+  return out;
+}
+function quoteItems(keys) {
+  return keys.map(k => {
+    const q = QUOTES[k];
+    if (!q) return null;
+    return { key: k, text: q.q, source: q.src, url: q.u || '' };
+  }).filter(Boolean);
+}
+function sourceItems(keys) {
+  const out = [];
+  for (const k of keys) {
+    const entries = SOURCES[k] || [];
+    for (const [book, chapters] of entries) {
+      const info = SOURCE_LINKS[book] || {};
+      const chs = (chapters && chapters.length) ? chapters : [''];
+      for (const ch of chs) {
+        const title = ch && info.chapters ? info.chapters[ch] : '';
+        if (!title) continue;
+        out.push({ book, chapter: ch || '全书', label: `《${book}》${ch || ''}`, url: wikiUrl(title) });
+      }
+    }
+  }
+  return dedupeBy(out, x => x.url);
+}
+function portraitItems(keys) {
+  const out = [];
+  for (const k of keys) {
+    const m = PERSON_MEDIA[k];
+    if (!m || !m.i) continue;
+    const i = m.i;
+    out.push({
+      key: k,
+      title: m.t || k,
+      thumb: i.t || '',
+      page: i.f || '',
+      license: i.l || '',
+      artist: i.a || '',
+      desc: i.d || '',
+      entry: m.u || '',
+    });
+  }
+  return dedupeBy(out.filter(x => x.thumb && x.page), x => x.key);
+}
+function refsOf(node) { return Array.isArray(node.sourceRefs) ? node.sourceRefs : []; }
+function refKeys(node, prefix) {
+  return refsOf(node).filter(r => r.startsWith(prefix + ':') || r.startsWith(prefix + 's:')).map(r => r.replace(/^[^:]+:/, ''));
+}
+function firstMilestoneYear(node) {
+  for (const r of refsOf(node)) {
+    const m = r.match(/^milestone:[^:]+:(-?\d+)$/);
+    if (m) return Number(m[1]);
+  }
+  return null;
+}
+function milestoneKeys(node) {
+  return refsOf(node).filter(r => /^milestone:/.test(r)).map(r => r.slice('milestone:'.length));
+}
+function storyKeys(node) { return refsOf(node).filter(r => r.startsWith('story:')).map(r => r.slice(6)); }
+function journeyKeys(node) { return refsOf(node).filter(r => r.startsWith('journey:')).map(r => r.slice(8)); }
+function personKeys(node) { return refsOf(node).filter(r => r.startsWith('person:')).map(r => r.slice(7)); }
+
+const SITE_OVERRIDES = {
+  z_baijia: { query: 'year=-403', label: '打开站内地图 · 前403年 · 战国初期' },
+  t_poetry: { query: 'year=755&person=libai,dufu', label: '打开站内地图 · 755年前后 · 李白与杜甫' },
+};
+
+function siteLinkFor(node, dk) {
+  const id = node.id;
+  if (SITE_OVERRIDES[id]) return { siteUrl: `../index.html?${SITE_OVERRIDES[id].query}`, siteLabel: SITE_OVERRIDES[id].label };
+  const startY = startYearOf(node.time);
+  const msY = firstMilestoneYear(node);
+  const story = storyKeys(node)[0];
+  if (story) {
+    const prof = PROFILES.find(p => p.key === story);
+    const y = msY !== null ? msY : startY;
+    const q = [];
+    if (y !== null) q.push(`year=${y}`);
+    q.push(`event=${encodeURIComponent(story)}`);
+    return { siteUrl: `../index.html?${q.join('&')}`, siteLabel: `打开站内地图 · ${fmtYear(y)}${prof && prof.zh ? ' · ' + prof.zh + '专题' : ''}` };
+  }
+  const journey = journeyKeys(node)[0];
+  if (journey) {
+    const j = (Array.isArray(JOURNEYS) ? JOURNEYS : Object.values(JOURNEYS || {})).find(x => x && x.key === journey);
+    return { siteUrl: `../index.html?journey=${encodeURIComponent(journey)}`, siteLabel: `打开站内地图 · ${(j && (j.shortZh || j.titleZh)) || journey}行迹` };
+  }
+  const persons = personKeys(node);
+  if (persons.length === 1 && node.level === 4 && !msY) {
+    const prof = PROFILES.find(p => p.key === persons[0]);
+    return { siteUrl: `../index.html?person=${encodeURIComponent(persons[0])}`, siteLabel: `打开站内地图 · ${(prof && prof.zh) || persons[0]}生平` };
+  }
+  if (node.level === 3) {
+    const d = DYNASTIES[dk];
+    const y = (d && d.focusYear) || startY;
+    return { siteUrl: `../index.html?year=${y}`, siteLabel: `打开站内地图 · ${fmtYear(y)}${d && d.title ? d.title : ''}` };
+  }
+  const y = msY !== null ? msY : startY;
+  if (y !== null) return { siteUrl: `../index.html?year=${y}`, siteLabel: `打开站内地图 · ${fmtYear(y)}${msY !== null ? '' : '空间快照'}` };
+  return { siteUrl: '../index.html', siteLabel: '打开站内地图' };
+}
+
+const allChapterUrls = new Set();
+for (const node of nodes) {
+  if (node.level !== 3 && node.level !== 4) continue;
+  const dk = node.level === 3 ? node.id.replace(/^dyn_/, '') : (node.parent || '').replace(/^dyn_/, '');
+  const isDyn = node.level === 3;
+  const site = siteLinkFor(node, dk);
+  node.siteUrl = site.siteUrl;
+  node.siteLabel = site.siteLabel;
+
+  let qKeys = [];
+  let sKeys = [];
+  let pKeys = [];
+  if (isDyn) {
+    qKeys = Object.keys(QUOTES).filter(k => k.startsWith(dk + ':'));
+    sKeys = Object.keys(SOURCES).filter(k => k.startsWith(dk + ':'));
+    pKeys = PROFILES.filter(p => p.dynastyKey === dk).map(p => p.key);
+  } else {
+    qKeys = refsOf(node).filter(r => r.startsWith('quote:')).map(r => r.slice(6));
+    sKeys = milestoneKeys(node);
+    pKeys = [...personKeys(node), ...storyKeys(node)];
+  }
+  const quotes = quoteItems(dedupeBy(qKeys.map(k => ({ k })), x => x.k).map(x => x.k));
+  const sourceLinks = sourceItems(sKeys);
+  const portraits = portraitItems(pKeys);
+  node.quotes = quotes;
+  node.sourceLinks = sourceLinks;
+  node.portraits = portraits;
+  for (const s of sourceLinks) allChapterUrls.add(s.url);
+}
+
 const nodeIds = new Set(nodes.map(n => n.id));
 if (nodeIds.size !== nodes.length) throw new Error('Duplicate node ids');
 if (nodes.length !== 80) throw new Error('Node total must be 80, got ' + nodes.length);
@@ -473,7 +632,7 @@ const kb = {
   generatedFrom: {
     repo: 'https://github.com/mzatun/jiangshan-atlas',
     sourceFiles: ['js/atlas_snapshots.js', 'js/map_data.js', 'js/lore_core.js', 'js/lore_detail.js', 'js/milestone_sources.js', 'js/milestone_quotes.js', 'js/person_media.js'],
-    counts: { dynasties: 18, milestones: 549, settlements: 1781, profiles: 146, journeys: 7, journeyStops: 75, landmarkEvents: 771, quotes: 27, media: 138 },
+    counts: { dynasties: 18, milestones: 549, settlements: 1781, profiles: 146, journeys: 7, journeyStops: 75, landmarkEvents: 771, quotes: 27, media: 138, chaptersLinked: allChapterUrls.size },
     boundary: '本体的时间范围与「江山时序」站内快照一致：战国（前403）至中华人民共和国教学时间轴终点（2027）。',
   },
   dimensions: [
